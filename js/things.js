@@ -21,9 +21,90 @@ const KICKS = [
 
 // «Атомная прачечная» как в жизни: синяя этикетка, жёлтые пузатые буквы, посередине барабан стиралки с оптической иллюзией
 const AP = { b: '#3f86d0', y: '#f2e02c', n: '#1c2a5e', d: '#2a5ea0' };
-const drum = (u, v, r) => { const q = Math.hypot(u, v); if (q > r + .6) return null; if (q > r - .5) return AP.y; if (q < r * .16) return AP.b; const k = Math.log(q / r) * 3.4, a = Math.atan2(v, u) / 6.2832 * Math.max(8, Math.round(r * 1.6)); return Math.floor(a + k * .5 + 99) % 2 ^ (Math.floor(k * 1.5 + 99) % 2) ? AP.y : AP.n; };
-// Наклейка на холодильник: w×h, барабан и строчки букв сверху и снизу
-const apTag = (u, v, w, h) => { const r = Math.min(w / 2 - 1, h / 2 - 2.2), c = drum(u + .5 - w / 2, v + .5 - h / 2, r); if (c) return c; u = Math.floor(u); v = Math.floor(v); return (v === 1 || v === h - 2) && u > 0 && u < w - 1 && (u * 3 + v) % 4 ? AP.y : AP.b; };
+// Этикетка «Атомной прачечной» по настоящей: синий фон, пузатые жёлтые буквы огибают барабан
+function apArt(x, w, h, kind) {
+ const Y = '#f2e02c', B = '#3f86d0', N = '#1c3f8f', K = '#0b1230', W = '#f6f3ea', T = Math.PI * 2;
+ // Буквы на сетке 24x24: две буквы на точку, заглавная = точка изгиба
+ const G = { А: 'davaTmyypyPqmqJqjyayFm meOgolklKg', Т: 'aayayhReqlQstyfyIsilHeah', О: 'UaYfYtUyEyAtAfEa OfPmOtKtJmKf', М: 'baiamkqaxaWmyyrySprknxlxhkGphyayCm', Н: 'aakakgKjmjOjogoayaWmyyoyosOpmpKpkskyayCm', П: 'aayaWmyyoyPqplPimiJijlJqkyayCm', Р: 'aaoaYayiYqpqmqLunyayCm lfPfpiPlll', Я: 'yayypyPrnrLrkyayFtfpAoaiAaka nfJfjiJlnl', Ч: 'aakakgKjmjOjogoayaWmyymyOunpArah', Е: 'aaxaxgNemhLkukuoLomrNuysyyayCm' };
+ const tag = kind === 'tag', small = tag && w < 11;
+ const k = small ? .4 : tag ? .5 : w / 48; // неровность краски
+ let seed = 1;
+ const rnd = () => { const n = Math.sin(seed++ * 91.7) * 4375.85; return n - Math.floor(n); };
+ const fill = (c, f) => { x.fillStyle = c; x.beginPath(); f(); x.fill('evenodd'); };
+ // Обводит букву через изгиб, край рваный, как у печати
+ const trace = (g, map, nubs) => {
+  const p = g.match(/../g).map(q => [q.toLowerCase().charCodeAt(0) - 97, q.charCodeAt(1) - 97, q < 'a']), n = p.length;
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  let a = p[0][2] ? mid(p[n - 1], p[0]) : p[0], go = 'moveTo';
+  for (let j = p[0][2] ? 0 : 1, m = 0; m < n; m++, j++) {
+   const q = p[j % n], r = p[(j + 1) % n], z = !q[2] ? q : r[2] ? mid(q, r) : (m++, j++, r), c = q[2] ? q : mid(a, z);
+   const A = map(a), Z = map(z), d = Math.round(Math.hypot(A[0] - Z[0], A[1] - Z[1]) / k / .5) + 1;
+   for (let o = 0; o < d; o++) {
+    const f = o / d, e = 1 - f, P = map([0, 1].map(y => a[y] * e * e + c[y] * 2 * f * e + z[y] * f * f));
+    const s = rnd(), t = rnd(), J = (nubs ? .13 : .07) * k, X = P[0] + (s - .5) * J, V = P[1] + (t - .5) * J;
+    x[go](X, V); go = 'lineTo';
+    if (nubs && s > .968) nubs.push([X, V, (.13 + t * .1) * k]);
+   }
+   a = z;
+  }
+  x.closePath();
+ };
+ // a word squeezed between two edges; cut = x of every gap at its top, middle and bottom
+ const word = (s, cut, top, bot, gap) => [...s].forEach((c, i) => {
+  const at = (b, v) => b[0] * (1 - v) * (1 - 2 * v) + b[1] * 4 * v * (1 - v) + b[2] * v * (2 * v - 1), nubs = [];
+  const map = ([u, v]) => {
+   v /= 24;
+   const l = at(cut[i], v) + (i ? gap / 2 : 0), r = at(cut[i + 1], v) - (s[i + 1] ? gap / 2 : 0);
+   const X = l + (r - l) * u / 24, t = top(X);
+   return [X, t + (bot(X) - t) * v];
+  };
+  fill(Y, () => G[c].split(' ').forEach(g => trace(g, map, nubs)));
+  nubs.forEach(n => fill(Y, () => x.arc(...n, 0, T)));
+ });
+ // Барабан общий для наклейки и плаката
+ const m = small ? 1 / 3 : tag ? .75 : 2, g = small ? 1 / 3 : tag ? .3 : .72;
+ const cx = w / 2, cy = h / 2, R = Math.min(w * (small ? .3 : tag ? .28 : .2125), h * (small ? .2 : .268)), lw = small ? .3 : tag ? .3 : .55, Q = R + lw / 2 + g * (small ? .95 : .8);
+ const arc = X => Math.sqrt(Math.max(0, Q * Q - (X - cx) ** 2)), tilt = X => cy + (small ? 0 : (cx - X) * .05);
+ const up = X => Math.min(tilt(X) - g / 2, cy - arc(X)), dn = X => Math.max(tilt(X) + g / 2, cy + arc(X));
+ const cut = a => a.map(b => (b.map ? b : [b, b, b]).map(v => m + v * (w - 2 * m) / 100));
+ const t0 = () => m, b0 = () => h - m;
+ x.save();
+ fill(B, () => x.rect(0, 0, w, h));
+ if (small) {
+  const a = X => m + h * (.122 + .2 * (X / w - .5) ** 2);
+  word('АТОМ', cut([0, [22, 23, 28], [50, 48, 49], [71, 72, 71], 100]), t0, X => a(X) - g / 2, g);
+  word('НАЯ', cut([0, [34, 32, 28], [66, 68, 72], 100]), X => a(X) + g / 2, up, g);
+  word('ПРАЧЕ', cut([0, 21, [42, 41, 38], [58, 60, 62], 81, 100]), dn, X => h - a(X) - g / 2, g);
+  word('ЧНАЯ', cut([0, 25, [50, 50, 49], [74, 75, 77], 100]), X => h - a(X) + g / 2, b0, g);
+ } else {
+  fill(Y, () => (tag ? [.25, .5] : [.8, 1.35]).forEach(i => trace('aayayyay', ([u, v]) => [i + u / 24 * (w - 2 * i), i + v / 24 * (h - 2 * i)])));
+  word('АТОМНАЯ', cut([0, [11, 14, 17.8], [30, 28, 28.5], [43.5, 44.5, 42.5], [60, 59, 59.5], [74, 73, 70.5], [85, 86, 88.5], 100]), t0, up, g);
+  word('ПРАЧЕЧНАЯ', cut([0, 12, [24.5, 23.5, 21.5], [33, 34, 36], [45.5, 45, 45], [55.5, 55, 55.5], [66, 66, 66.5], [78, 77.5, 77], [88, 88.5, 90.5], 100]), dn, b0, g);
+ }
+ // Барабан стиралки: ручка, кольцо, закрученные полумесяцы
+ const disc = (X, r, c) => fill(c, () => x.arc(X, cy, r, 0, T));
+ const hx = cx - R * .92, hr = R * .26;
+ disc(hx, hr + g * .8, B); disc(hx, hr, Y); disc(hx, hr - lw, B);
+ disc(cx, R + lw / 2 + g * .5, B);
+ fill(Y, () => [R + lw / 2, R - lw / 2].forEach(r => trace('aaiaqaya', ([u]) => [cx + r * Math.cos(u * T / 24), cy + r * Math.sin(u * T / 24)])));
+ const cnt = small ? 9 : tag ? 15 : 20;
+ (small ? [[.87, .45], [.38, .25]] : tag ? [[.91, .64], [.57, .38], [.33, .2]] : [[.92, .665], [.605, .435], [.392, .28], [.25, .178]]).forEach(([p, q], i) => {
+  p *= R; q *= R;
+  const st = T / cnt, bend = (p - q) * 1.1 / (p + q), P = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const band = (c, f, t) => fill(c, () => {
+   for (let j = 0; j < cnt; j++) {
+    const a = (j + i * .5 + f) * st, b = a + (t - f) * st;
+    x.moveTo(...P(p, a)); x.bezierCurveTo(...P(p, a - bend), ...P(q, a - bend), ...P(q, a));
+    x.lineTo(...P(q, b)); x.bezierCurveTo(...P(q, b - bend), ...P(p, b - bend), ...P(p, b));
+    x.closePath();
+   }
+  });
+  if (!(small && i)) { band(N, .5, 1.02); band(K, .86, 1.02); } band(Y, 0, .54); band(W, .5, .58);
+ });
+ x.restore();
+}
+// Наклейка на правом боку кубика w×d×h: где лежит точка (0, 0) этого бока
+const onSide = (x, w, d, h, u, v) => x.transform(1, -.5, 0, 1, w - d + u, (w + d - u) / 2 - h + v);
 const T = {
   // --- базовая мебель ---
   desk0: { w: 24, d: 12, draw(B, f, S) { deskFrame(B, 24, 12, '#c98a4b'); laptop(B, 8, 4, '#9aa3ad', f); mug(B, 2, 7, '#fff0d8'); } },
@@ -51,8 +132,8 @@ const T = {
   pod: { w: 32, d: 16, draw(B) { B.cube(0, 0, 0, 32, 16, 4, '#2b2f3f'); B.cube(0, 0, 4, 32, 2, 16, '#e8edf2'); B.cube(0, 2, 4, 3, 14, 16, '#e8edf2'); B.cube(3, 2, 4, 28, 13, 3, '#fff6e6'); B.cube(4, 4, 7, 6, 9, 2, '#ffffff'); B.cube(0, 0, 20, 32, 4, 2, '#e5262d'); } },
   books: { w: 24, d: 7, draw(B) { shelf(B, 24, 7, 34, '#a8703c', 3); } },
   shelfW: { w: 30, d: 7, draw(B) { shelf(B, 30, 7, 36, '#eef1f5', 4); } },
-  fridge0: { w: 11, d: 11, draw(B) { B.cube(0, 0, 0, 11, 11, 24, '#f0ece0'); B.box(0, 0, 0, 11, 11, 24, { r: (u, v) => v === 8 ? '#a8a294' : u === 1 && v > 1 && v < 7 || u === 1 && v > 10 && v < 15 ? '#6a6458' : u > 2 && u < 10 && v > 9 && v < 20 ? apTag(u - 3, v - 10, 7, 10) : '#d0cabc', l: '#f0ece0' }); B.cube(2, 2, 24, 6, 6, 3, AP.b); B.rect(-1, -21, 3, 1, AP.y); } },
-  fridge1: { w: 13, d: 12, draw(B) { B.box(0, 0, 0, 13, 12, 32, { t: '#dfe6ee', l: '#b8c4d0', r: (u, v) => v === 12 ? '#5a6678' : u === 1 && v > 3 && v < 10 ? '#3a4458' : u > 2 && u < 11 && v > 15 && v < 28 ? apTag(u - 3, v - 16, 8, 12) : u > 5 && u < 9 && v > 4 && v < 8 ? '#ffd23f' : '#95a4b4' }); } },
+  fridge0: { w: 11, d: 11, hi(x) { onSide(x, 11, 11, 24, 2, 10); apArt(x, 8, 12, 'tag'); }, draw(B) { B.cube(0, 0, 0, 11, 11, 24, '#f0ece0'); B.box(0, 0, 0, 11, 11, 24, { r: (u, v) => v === 8 ? '#a8a294' : u === 1 && v > 1 && v < 7 || u === 1 && v > 10 && v < 15 ? '#6a6458' : '#d0cabc', l: '#f0ece0' }); B.cube(2, 2, 24, 6, 6, 3, AP.b); B.rect(-1, -21, 3, 1, AP.y); } },
+  fridge1: { w: 13, d: 12, hi(x) { onSide(x, 13, 12, 32, 2, 15); apArt(x, 9, 14, 'tag'); }, draw(B) { B.box(0, 0, 0, 13, 12, 32, { t: '#dfe6ee', l: '#b8c4d0', r: (u, v) => v === 12 ? '#5a6678' : u === 1 && v > 3 && v < 10 ? '#3a4458' : u > 5 && u < 9 && v > 4 && v < 8 ? '#ffd23f' : '#95a4b4' }); } },
   door: { wall: 1, fw: 16, fh: 32, flat(B) { B.rect(0, 0, 16, 32, '#6a3a22'); B.rect(2, 2, 12, 30, '#8a5030'); B.rect(4, 5, 8, 9, '#75422a'); B.rect(4, 18, 8, 10, '#75422a'); B.rect(12, 17, 1, 2, '#ffd23f'); } },
   doorGlass: { wall: 1, fw: 18, fh: 34, flat(B) { B.rect(0, 0, 18, 34, '#2b2f3f'); B.rect(2, 2, 14, 32, '#8fd0dc'); for (let i = 0; i < 10; i++) B.rect(4 + i, 14 - i, 1, 3, '#c8eef4'); B.rect(13, 16, 1, 6, '#2b2f3f'); } },
   pizza: { w: 9, d: 9, draw(B) { B.cube(0, 0, 0, 9, 9, 2, '#d8a86a'); B.box(0, 0, 2, 9, 9, 2, { t: (u, v) => _dot(u, v, 4.5, 4.5, 3) ? '#e5262d' : '#e8c088', l: '#c08a4c', r: '#9c6c38' }); B.cube(1, 1, 4, 8, 7, 2, '#e8c088'); } },
@@ -65,7 +146,7 @@ const T = {
   neon: { wall: 1, glow: '#ff3d5a', fw: 30, fh: 28, fr: 2, flat(B, f) { B.rect(0, 0, 30, 28, '#1c1118'); const c = f ? '#ff3d5a' : '#ff8a9a'; drawText(B, 'LOW', 7, 3, c); drawText(B, 'SKILL', 3, 11, f ? '#ffd23f' : '#ffe79a'); drawText(B, 'ISSUE', 3, 19, c); } },
   ban: { wall: 1, fw: 44, fh: 21, flat(B, f, S) { B.rect(0, 0, 44, 21, INK); B.rect(1, 1, 42, 9, '#b3182a'); B.rect(1, 10, 42, 10, '#ffd23f'); const t = String(Math.min(99, S ? S.noban : 0)).replace(/0/g, 'О') + ' ДН'; drawText(B, t, Math.floor((44 - textW(t)) / 2), 3, '#fff6e6'); drawText(B, 'БЕЗ БАНА', Math.floor((44 - textW('БЕЗ БАНА')) / 2), 12, INK); } },
   // Предметы из списка Low Skill Issue
-  cans: { w: 13, d: 5, draw(B) { const can = (c, r, x, q, w) => { const bl = (c * 5 + r * 7) % 6 === 4, b = bl ? '#23263a' : AP.b, y = bl ? '#e8edf4' : AP.y; return q === 0 ? '#c8d0da' : q === 6 ? '#7a8494' : x < .9 ? lite(b, .3) : x > w - .9 ? dark(b, .35) : q === 1 || q === 5 ? y : q === 3 ? (Math.floor(x) % 2 ? AP.n : y) : b; }; B.box(0, 0, 0, 13, 5, 35, { t: (u, v) => _dot(u % 3.25, v % 2.5, 1.6, 1.2, 1) ? '#c8d0da' : '#6a7484', l: (u, v) => { const r = Math.floor(v / 7), o = u + (r % 2) * 1.5; return can(Math.floor(o / 3.25), r, o % 3.25, v % 7, 3.25); }, r: (u, v) => { const r = Math.floor(v / 7), q = v % 7, k = can(Math.floor(u / 2.5) + 1, r, u % 2.5, q, 2.5); return dark(k, .28); } }); } },
+  cans: { w: 13, d: 5, hi(x) { const side = (w, k, off) => { x.beginPath(); x.rect(0, 0, w, 35); x.clip(); for (let r = 0; r < 5; r++) for (let u = k / 2 - (r % 2) * off; u < w + k; u += k) { const v = r * 7 + 3.5; x.fillStyle = AP.y; x.fillRect(u - k / 2 + .15, v - 2.35, k - .3, .45); x.fillRect(u - k / 2 + .15, v + 1.9, k - .3, .45); for (const [c, q] of [[AP.y, 1.45], [AP.n, 1.05], [AP.y, .62], [AP.b, .28]]) { x.fillStyle = c; x.beginPath(); x.ellipse(u, v, Math.min(q, k / 2 - .15), q, 0, 0, 7); x.fill(); } } }; x.save(); x.transform(1, .5, 0, 1, -5, 2.5 - 35); side(13, 3.25, 1.5); x.restore(); x.save(); onSide(x, 13, 5, 35, 0, 0); side(5, 2.5, 0); x.fillStyle = '#2a0a1e44'; x.fillRect(0, 0, 5, 35); x.restore(); }, draw(B) { const can = (x, q, w) => q === 0 ? '#c8d0da' : q === 6 ? '#7a8494' : x < .9 ? lite(AP.b, .3) : x > w - .9 ? dark(AP.b, .35) : AP.b; B.box(0, 0, 0, 13, 5, 35, { t: (u, v) => _dot(u % 3.25, v % 2.5, 1.6, 1.2, 1) ? '#c8d0da' : '#6a7484', l: (u, v) => can((u + (Math.floor(v / 7) % 2) * 1.5) % 3.25, v % 7, 3.25), r: (u, v) => dark(can(u % 2.5, v % 7, 2.5), .28) }); } },
   funko: { wall: 1, fw: 25, fh: 15, flat(B) { B.rect(0, 12, 25, 3, '#8a5030'); B.rect(0, 12, 25, 1, '#c98a4b'); const F = [['YYYYY', '.RRR.', 'KKKKK', 'SESES', 'SSSSS', '.RRR.', '.BBB.', '.S.S.'], ['.GGG.', 'GGGGG', 'GSSSG', 'SESES', 'SSSSS', 'W.WWW', '.GGG.', '.K.K.'], ['.OOO.', 'OOOOO', 'OSSSO', 'OESEO', 'OSSSO', '.WWW.', '.BBB.', '.S.S.'], ['.YYY.', 'YYYYY', 'YYSSS', 'YESES', 'SSSSS', '.KKK.', '.KKK.', '.K.K.']]; const P = { Y: '#ffd23f', R: '#e5262d', K: INK, S: '#ffd8b0', E: INK, G: '#3fae5a', W: '#fff6e6', B: '#2f7de1', O: '#ff8a1f' }; F.forEach((m, i) => B.map(m, P, 1 + i * 6, 4)); } },
   dj: { w: 24, d: 11, fr: 3, glow: '#ff3d9a', draw(B, f) { deskFrame(B, 24, 11, '#23283a'); B.box(1, 1, 10, 22, 9, 2, { t: (u, v) => _dot(u, v, 4.5, 4.5, 3.6) ? (_dot(u, v, 4.5, 4.5, 1) ? '#ffd23f' : Math.floor(Math.atan2(v - 4.5, u - 4.5) * 2 + f) % 4 === 0 ? '#6a7484' : '#1c1118') : _dot(u, v, 17.5, 4.5, 3.6) ? (_dot(u, v, 17.5, 4.5, 1) ? '#e5262d' : Math.floor(Math.atan2(v - 4.5, u - 17.5) * 2 + f) % 4 === 0 ? '#6a7484' : '#1c1118') : u > 9 && u < 13 ? ((Math.floor(u) + Math.floor(v) + f) % 3 === 0 ? ['#2fe07a', '#ff3d9a', '#ffd23f'][Math.floor(v) % 3] : '#4a5268') : '#5a6478', l: '#3a4152', r: '#262b3a' }); } },
   bar: { w: 20, d: 6, draw(B) { B.cube(0, 0, 0, 2, 6, 2, '#3a4152'); B.cube(18, 0, 0, 2, 6, 2, '#3a4152'); B.cube(0, 2, 2, 2, 2, 36, '#5a6678'); B.cube(18, 2, 2, 2, 2, 36, '#5a6678'); B.cube(0, 2, 38, 20, 2, 2, '#e5262d'); B.cube(3, 2, 38, 4, 2, 2, '#23283a'); B.cube(13, 2, 38, 4, 2, 2, '#23283a'); } },
@@ -74,11 +155,11 @@ const T = {
   sneak: { w: 8, d: 46, draw(B, f, S) { const n = S ? S.kicks || 0 : 6; B.box(0, 0, 0, 8, 46, 30, { t: '#4a4252', l: '#2b2430', r: (u, v) => v < 1 || v === 15 || v > 28 || u < 1 || u > 44 || u === 15 || u === 30 ? '#6a5f78' : v % 15 < 3 ? '#c8a070' : '#e8c89a' }); for (let i = 0; i < n; i++) { const c = i % 3, r = Math.floor(i / 3), x0 = 8 - 46 + c * 15 + 2, m = KICKS[i].px; m.forEach((row, j) => { for (let q = 0; q < row.length; q++) if (row[q] !== '.') { const u = c * 15 + 2 + q, top = Math.floor((8 + 46 - u - .5) / 2 - 30); B.set(8 - 46 + u, top + r * 15 + 15 - m.length + j, KP[row[q]]); } }); } } },
   hookah: { w: 30, d: 30, flat3: 1, draw(B) { B.box(0, 0, 0, 30, 30, 1, { t: (u, v) => { const r = Math.hypot(u - 15, v - 15); return r > 15 ? null : r > 14 ? '#ffd23f' : r > 11 ? '#8a1626' : r > 10 ? '#ffd23f' : (Math.floor(u) + Math.floor(v)) % 6 < 1 ? '#c8303e' : '#b3182a'; } }); pouf(B, 1, 21, '#2aa198'); pouf(B, 21, 1, '#ff9a3d'); const m = ['...OOO...', '..KKKKK..', '...SSS...', '....S....', '...SSS...', '....S....', '....S....', '..SSSSS..', '....S....', '....S....', '...SSS...', '..RRSRR..', '....S....', '...GSG...', '..GGSGG..', '.GWGSGGG.', '.GWAAAAG.', '.GAAAAAG.', '.GAAAAAG.', '..GAAAG..', '..KKKKK..']; B.map(m, { O: '#ff7a1f', K: '#5a3a2a', S: '#ffd98a', R: '#e5262d', G: '#7fd0f0', A: '#3f8fd8', W: '#ffffff' }, -4, -6); } },
   // Медный чан: своё пиво «Атомная прачечная»
-  atomic: { w: 15, d: 14, glow: '#ffb34a', fr: 2, draw(B, f) { const cy = (R, y0, y1, c, ry) => { for (let x = -R; x <= R; x++) { const q = Math.sqrt(Math.max(0, 1 - (x / (R + .5)) ** 2)) * ry, u = (x + R) / (2 * R), k = u < .12 ? lite(c, .12) : u < .3 ? lite(c, .45) : u < .55 ? c : u < .8 ? dark(c, .22) : dark(c, .42); for (let y = Math.round(y0 - q); y <= Math.round(y1 + q); y++) B.set(x, y, k); } }; for (const x of [-7, 0, 6]) B.rect(x, 6, 2, x ? 6 : 8, '#5a6478'); cy(10, -20, 4, '#e08a4a', 4); cy(10, -8, -8, '#c06a30', 4); cy(8, -24, -23, '#e8985a', 3); cy(4, -28, -27, '#f0a868', 2); B.rect(-1, -36, 3, 8, '#c8d0da'); B.rect(1, -36, 9, 2, '#c8d0da'); B.rect(9, -36, 2, 12, '#9aa4b2'); B.rect(-7, -19, 14, 15, AP.b); for (let v = 0; v < 15; v++) for (let u = 0; u < 14; u++) B.set(u - 7, v - 19, apTag(u, v, 14, 15)); B.rect(-1, 1, 3, 2, '#c8d0da'); B.rect(0, 3, 1, 3, '#ffc94a'); if (f) { B.set(-4, -26, '#fff6e6'); B.set(3, -31, '#fff6e6'); } else { B.set(5, -27, '#fff6e6'); B.set(-3, -32, '#fff6e6'); } } },
+  atomic: { w: 15, d: 14, glow: '#ffb34a', fr: 2, hi(x) { x.translate(-7, -19); apArt(x, 14, 15, 'tag'); }, draw(B, f) { const cy = (R, y0, y1, c, ry) => { for (let x = -R; x <= R; x++) { const q = Math.sqrt(Math.max(0, 1 - (x / (R + .5)) ** 2)) * ry, u = (x + R) / (2 * R), k = u < .12 ? lite(c, .12) : u < .3 ? lite(c, .45) : u < .55 ? c : u < .8 ? dark(c, .22) : dark(c, .42); for (let y = Math.round(y0 - q); y <= Math.round(y1 + q); y++) B.set(x, y, k); } }; for (const x of [-7, 0, 6]) B.rect(x, 6, 2, x ? 6 : 8, '#5a6478'); cy(10, -20, 4, '#e08a4a', 4); cy(10, -8, -8, '#c06a30', 4); cy(8, -24, -23, '#e8985a', 3); cy(4, -28, -27, '#f0a868', 2); B.rect(-1, -36, 3, 8, '#c8d0da'); B.rect(1, -36, 9, 2, '#c8d0da'); B.rect(9, -36, 2, 12, '#9aa4b2'); B.rect(-7, -19, 14, 15, AP.b); B.rect(-1, 1, 3, 2, '#c8d0da'); B.rect(0, 3, 1, 3, '#ffc94a'); if (f) { B.set(-4, -26, '#fff6e6'); B.set(3, -31, '#fff6e6'); } else { B.set(5, -27, '#fff6e6'); B.set(-3, -32, '#fff6e6'); } } },
   // Офис, Сити и Калифорния
   coffee: { w: 13, d: 11, fr: 2, draw(B, f) { B.cube(0, 0, 0, 13, 11, 12, '#8a5030'); B.box(0, 0, 0, 13, 11, 12, { l: (u, v) => v === 0 ? '#c98a4b' : u === 6 ? '#5a3420' : v === 5 && (u === 4 || u === 8) ? '#ffd23f' : '#8a5030' }); B.box(2, 2, 12, 9, 7, 11, { t: '#f04a3a', l: (u, v) => v === 1 && u > 0 && u < 8 ? '#fff6e6' : v > 3 && v < 9 && u > 1 && u < 7 ? '#2a1418' : '#e5262d', r: '#a81a22' }); B.rect(-3, -1, 2, 3, '#8a4a20'); B.cube(4, 9, 12, 3, 2, 2, '#fff6e6'); B.cube(8, 3, 23, 3, 3, 2, '#fff6e6'); B.cube(4, 3, 23, 3, 3, 2, '#fff6e6'); B.set(1 + f, -21, '#fff6e6'); B.set(0 + f, -23, '#ffffff'); } },
   board: { wall: 1, fw: 38, fh: 25, flat(B) { B.rect(0, 0, 38, 25, '#8a94a4'); B.rect(1, 1, 36, 21, '#fbfdff'); B.rect(1, 22, 36, 2, '#c8d0da'); drawText(B, 'ПЛАН', 3, 3, '#2f7de1'); B.rect(22, 21, 4, 2, '#e5262d'); B.rect(28, 21, 4, 2, '#2f7de1'); [[3, 18], [7, 17], [11, 18], [15, 15], [18, 16], [21, 12], [24, 9], [27, 5]].forEach(([x, y], i, L) => { const n = L[i + 1]; if (!n) return; for (let k = 0; k <= 8; k++) { const X = x + (n[0] - x) * k / 8, Y = y + (n[1] - y) * k / 8; B.set(X, Y, '#e5262d'); B.set(X, Y + 1, '#e5262d'); } }); B.map(['.RRRR', '...RR', '..R.R', '.R..R'], { R: '#e5262d' }, 25, 3); drawText(B, '?', 32, 13, '#2fbf6a'); } },
-  poster: { wall: 1, fw: 48, fh: 38, flat(B) { B.rect(0, 0, 48, 38, AP.y); B.rect(1, 1, 46, 36, AP.b); const wave = (t, y, a) => { let x = Math.floor((48 - textW(t)) / 2); for (const ch of t) { const o = Math.round(Math.sin((x - 24) / 9 + 1.57) * a); drawText(B, ch, x, y - o, AP.y); x += textW(ch) + 1; } }; wave('АТОМНАЯ', 4, 1); wave('ПРАЧЕЧНАЯ', 29, -1); for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) B.set(24 + x, 19 + y, drum(x, y, 9)); for (const x of [6, 41]) { B.rect(x, 16, 1, 7, AP.y); B.rect(x - 2, 19, 5, 1, AP.y); } } },
+  poster: { wall: 1, fw: 48, fh: 38, flat(B) { B.rect(0, 0, 48, 38, AP.b); }, hi: x => apArt(x, 48, 38, 'poster') },
   pong: { w: 36, d: 17, draw(B) { for (const [x, y] of [[2, 1], [32, 1], [2, 14], [32, 14]]) B.cube(x, y, 0, 2, 2, 9, '#3a4152'); B.box(0, 0, 9, 36, 17, 2, { t: (u, v) => u < 1 || u > 35 || v < 1 || v > 16 || (v > 8 && v < 9) ? '#fff6e6' : '#1f8a6a', l: '#17694f', r: '#0f4c39' }); B.box(17, -1, 11, 1, 19, 4, { t: '#ffffff', r: (u, v) => v === 0 ? '#ffffff' : (u + v) % 2 ? '#dfe6ee' : null, l: '#ffffff' }); B.cube(4, 3, 11, 4, 4, 1, '#e5262d'); B.cube(28, 10, 11, 4, 4, 1, '#2f7de1'); } },
   rack: { w: 14, d: 12, fr: 3, draw(B, f) { B.box(0, 0, 0, 14, 12, 34, { t: '#4a5268', l: (u, v) => u < 1 || u > 12 || v < 1 || v > 32 ? '#8a5030' : v % 5 === 0 ? '#12151f' : v % 5 === 2 && u > 1 && u < 12 ? ((u * 3 + v + f * 5) % 7 < 2 ? '#2fe07a' : (u + v + f) % 9 === 0 ? '#ff4a3a' : '#2b3044') : '#232838', r: (u, v) => v % 8 === 7 ? '#5a3420' : '#7a4a2a' }); B.cube(2, 2, 34, 8, 6, 2, '#fff6e6'); B.rect(-2, -30, 7, 1, '#e5262d'); } },
   arcade: { w: 14, d: 13, fr: 4, glow: '#5fe0ff', draw(B, f) { B.box(0, 0, 0, 14, 13, 14, { t: '#e5262d', l: (u, v) => v > 3 && v < 11 && u > 4 && u < 9 ? (v === 7 ? '#ffd23f' : '#1c1118') : u < 1 || u > 12 ? '#ffd23f' : '#c21a26', r: (u, v) => (Math.floor(u / 3) + Math.floor(v / 3)) % 2 ? '#7a1a4a' : '#96101c' }); B.box(0, 0, 14, 14, 8, 18, { t: '#ffd23f', l: (u, v) => { if (v < 4) return u < 1 || u > 12 ? '#c98a00' : (u + f) % 3 ? '#ffd23f' : '#fff6e6'; if (u < 2 || u > 11 || v > 14) return '#96101c'; const x = u - 2, y = v - 5; return y === 8 && Math.abs(x - 2 - f) < 1.5 ? '#ffd23f' : y < 5 && (y === 1 || y === 3) && (x + (f >> 1)) % 3 === 1 ? '#d97757' : y === 6 - f && x === 4 ? '#ffffff' : '#101a2c'; }, r: '#7a1a26' }); B.cube(3, 9, 14, 1, 1, 3, '#1c1118'); B.cube(8, 9, 14, 2, 2, 1, '#2fe07a'); B.cube(11, 9, 14, 2, 2, 1, '#ffd23f'); } },
@@ -110,8 +191,17 @@ function thing(id, f = 0, S = null) {
   else { const B = new Buf(160, 130, 80, 80); D.draw(B, fr, S); B.outline(); s = B.sprite(); }
   _tcache.set(k, s); return s;
 }
-// Картинка предмета для витрины
-function thingIcon(id, S) { const s = thing(id, 0, S), q = T[id].wall ? s.R : s, c = document.createElement('canvas'); c.width = q.w; c.height = q.h; c.getContext('2d').drawImage(q.c, 0, 0); c.className = 'px'; return c; }
+// Чёткий слой поверх пиксельной вещи (T[id].hi): рисуется с плотностью q точек на пиксель, на стене наклонён вместе со стеной
+const _fine = new Map();
+function fine(id, side, s, q) {
+  const k = id + side + q; let c = _fine.get(k); if (c) return c; c = document.createElement('canvas'); c.width = s.w * q; c.height = s.h * q; const x = c.getContext('2d'); x.setTransform(q, 0, 0, q, 0, 0);
+  if (side) x.transform(1, side === 'L' ? -.5 : .5, 0, 1, 1, side === 'L' ? 1 + T[id].fw / 2 : 1); else x.translate(s.ox, s.oy); T[id].hi(x); _fine.set(k, c); return c;
+}
+// Картинка предмета для витрины. Плакат показываем прямо, чтобы читался
+function thingIcon(id, S) {
+  const D = T[id], c = document.createElement('canvas'), x = c.getContext('2d'); if (D.wall && D.hi) { c.width = (D.fw + 2) * 6; c.height = (D.fh + 2) * 6; x.fillStyle = INK; x.fillRect(0, 0, c.width, c.height); x.setTransform(6, 0, 0, 6, 6, 6); D.hi(x); return c; }
+  const s = thing(id, 0, S), q = D.wall ? s.R : s, n = D.hi ? 6 : 1; c.width = q.w * n; c.height = q.h * n; x.imageSmoothingEnabled = false; x.drawImage(q.c, 0, 0, c.width, c.height); if (D.hi) x.drawImage(fine(id, '', s, n), 0, 0); else c.className = 'px'; return c;
+}
 
 function kickIcon(i) { const B = new Buf(17, 14, 2, 2); B.map(KICKS[i].px, KP, 0, 10 - KICKS[i].px.length); B.outline(); const c = B.canvas(); c.className = 'px'; return c; }
 

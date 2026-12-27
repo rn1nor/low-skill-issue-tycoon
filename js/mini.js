@@ -14,7 +14,7 @@ const Mini = {
   run() {
     const w = 230, h = 150, G = 122, D = 30; let t = 0, y = 0, vy = 0, hp = 3, inv = 0, coins = 0, nx = 1.2, ob = [], shake = 0, held = 0, jumps = 0;
     const el = Mini.shell('Успеть на сдачу', `<div class="tbar"><i></i></div><canvas class="fill px" width="${w}" height="${h}"></canvas><div class="opts" style="padding:12px"><button class="btn y big mid" id="jmp">Прыжок</button></div>`, () => fin()), c = $('canvas', el), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-    const bg = skyCanvas(w, h, 0, 'dusk'), can = new Buf(9, 12, 1, 1); can.map(['.CCCCC.', 'CEEEEEC', 'EYYYYYE', 'EYNYNYE', 'EYYNYYE', 'EYNYNYE', 'EYYYYYE', 'EEEEEEE', 'CEEEEEC', '.CCCCC.'], { C: '#c8d0da', E: AP.b, Y: AP.y, N: AP.n }); can.outline(); const cc = can.canvas();
+    const bg = skyCanvas(w, h, 0, 'dusk'), can = new Buf(9, 12, 1, 1); can.map(['.CCCCC.', 'CCCCCCC', 'YYYYYYY', 'EEYYYEE', 'EYNNNYE', 'EYNENYE', 'EYNNNYE', 'EEYYYEE', 'YYYYYYY', '.CCCCC.'], { C: '#c8d0da', E: AP.b, Y: AP.y, N: AP.n }); can.outline(); const cc = can.canvas();
     const WHO = [['warden', 'ПРОПУСК?'], ['lady', 'АРЕНДА!'], ['prof', 'ЗАЧЁТКУ!'], ['norm', 'СОЗВОН?'], ['gryaz', 'НА АФТЕР?'], ['courier', 'ВАШ ЗАКАЗ'], ['cop', 'СТОЯТЬ']];
     const fin = () => { const s = Math.min(1, t / D); Mini.end(s * .75 + Math.min(.25, coins * .025), t >= D ? `Добежал. Банок по пути: ${coins}.` : `Поймали на ${Math.round(s * 100)}% пути.`); };
     const jump = () => { if (y <= 0 || jumps < 2) { vy = y <= 0 ? 165 : 135; jumps++; held = 1; y = Math.max(y, .1); sfx.tap(); } };

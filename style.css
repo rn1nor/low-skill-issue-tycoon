@@ -16,7 +16,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #app{height:100dvh;display:grid;grid-template:minmax(0,1fr) auto clamp(214px,40dvh,390px) auto/minmax(0,1fr)}
 #scene{position:relative;overflow:hidden;background:var(--ink)}
 #goal{grid-row:2}#panel{grid-row:3}#nav{grid-row:4}
-#cv{touch-action:none}
+#scene,#scene *{touch-action:none}
 #layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #layer>*{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
 .say{white-space:normal!important;max-width:240px;width:max-content;text-align:center;text-wrap:balance;background:var(--paper);border:2px solid var(--ink);font:400 18px/1 var(--p);padding:4px 7px 5px;z-index:3}
@@ -268,6 +268,7 @@ button.tr{width:100%;border:0;text-align:left;cursor:pointer}button.tr em::after
 .foes{display:grid;gap:6px}.foes>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;background:var(--paper);padding:4px 10px 4px 6px}.foes b{font:800 15px/1.1 var(--f);display:block}.foes small{font:500 13.5px/1.2 var(--f);color:#5a4238;display:block;margin-top:2px}.foes .hot{background:#ffd9a0;box-shadow:inset 4px 0 0 var(--or)}.foes .bye{opacity:.5}.foes .bye b{text-decoration:line-through}.foes .bye .pic{filter:grayscale(1)}
 .tn .pickme small{display:block;font:700 13px/1.2 var(--f);margin-top:3px;opacity:.8}.of em small:first-child{margin:0 0 5px}
 @media(max-width:389px){.kr em{font-size:18px}}@media(max-width:340px){.kr em{font-size:16px}.kr .two{grid-template-columns:78px;gap:4px}.gs h2{font-size:21px}}
+#far{position:absolute;left:6px;bottom:6px;z-index:5;background:var(--ink);color:var(--cream);font:700 14px/1 var(--f);padding:0 14px;min-height:42px}#far[hidden]{display:none}#app.z #cheat{bottom:54px}
 /* Telegram */
 html.tg #app{height:var(--tg-viewport-stable-height,100dvh)}
 html.tg #nav{padding-bottom:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}
