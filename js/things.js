@@ -27,6 +27,13 @@ const T = {
   desk3: { w: 29, d: 12, draw(B, f) { deskFrame(B, 29, 12, '#2b2f3f'); monitor(B, 1, 8, 8, '#e5262d'); monitor(B, 10, 8, 8, '#ffd23f'); monitor(B, 19, 8, 8, '#2aa198'); } },
   desk4: { w: 30, d: 12, draw(B, f) { deskFrame(B, 30, 12, '#ffc83a'); monitor(B, 1, 8, 8, '#2fe07a'); monitor(B, 10.5, 8, 8, '#e5262d'); monitor(B, 20, 8, 8, '#2fe07a'); B.box(28, 9, 8, 12, 1, 1, '#e5262d'); } },
   tdesk: { w: 20, d: 11, draw(B, f) { deskFrame(B, 20, 11, '#dfe4ea'); laptop(B, 6, 3, '#3a4152', f, 2); mug(B, 2, 6, '#2aa198'); } },
+  // столы отделов
+  sd0: { w: 20, d: 11, draw(B, f) { deskFrame(B, 20, 11, '#dfe4ea'); laptop(B, 6, 3, '#3a4152', f, 2); mug(B, 2, 6, '#2fbf6a'); } },
+  sd1: { w: 20, d: 11, draw(B, f) { deskFrame(B, 20, 11, '#c98a4b'); laptop(B, 5, 3, '#e8edf2', f, 1); B.cube(15, 4, 10, 3, 5, 2, '#e5262d'); B.cube(15, 5, 12, 3, 3, 1, '#1c1118'); } },
+  sd2: { w: 20, d: 11, draw(B, f) { deskFrame(B, 20, 11, '#fff0d8'); laptop(B, 9, 3, '#ff9db0', f, 0); B.cube(2, 6, 10, 5, 4, 2, '#ffffff'); B.cube(2, 2, 10, 3, 3, 2, '#c8703a'); B.cube(2, 2, 12, 3, 3, 3, '#3fae5a'); } },
+  sd3: { w: 20, d: 11, draw(B, f) { deskFrame(B, 20, 11, '#2b2f3f'); monitor(B, 3, 8, 9, '#7a5ac2'); mug(B, 15, 6, '#ffd23f'); } },
+  cooler: { w: 11, d: 11, draw(B) { B.cube(1, 1, 0, 9, 9, 18, '#f4f7fb'); B.box(1, 1, 0, 9, 9, 18, { l: (u, v) => v > 3 && v < 8 && u > 1 && u < 7 ? (v < 5 ? (u < 4 ? '#e5262d' : '#2f7de1') : '#3a4152') : '#e2e8f0', r: '#b8c4d0', t: '#fff' }); B.cube(2, 2, 18, 7, 7, 2, '#5aa8e0'); B.cube(2, 2, 20, 7, 7, 11, '#8fd0f4'); B.cube(3, 3, 31, 5, 5, 1, '#c8ecff'); } },
+  plant: { w: 9, d: 9, draw(B) { B.cube(1, 1, 0, 7, 7, 7, '#e5262d'); B.map(['...G....G..', '.GGGG..GGG.', 'GgG.GGGg.GG', 'G..GGgGGG.G', '..GGgGGgGG.', '.GG.GgG.GGG', '.G..GgG..gG', '....GgG....', '.....g.....'], { G: '#3fae5a', g: '#2a7a3e' }, -5, -15); } },
   stool: { w: 10, d: 9, draw(B, f) { B.cube(1, 1, 0, 1, 1, 6, '#8a5a30'); B.cube(8, 1, 0, 1, 1, 6, '#8a5a30'); B.cube(1, 7, 0, 1, 1, 6, '#8a5a30'); B.cube(8, 7, 0, 1, 1, 6, '#8a5a30'); B.cube(0, 0, 6, 10, 9, 2, '#c98a4b'); B.cube(2, 2, 8, 6, 4, 1, '#3a4152'); B.box(2, 5, 8, 6, 1, 5, { t: '#59627a', l: '#3a4152', r: '#2a3040' }); } },
   bunk: { w: 32, d: 14, draw(B) {
     for (const [x, y] of [[0, 0], [30, 0], [0, 12], [30, 12]]) if (y === 0) B.cube(x, y, 0, 2, 2, 34, '#7d8796');
@@ -93,6 +100,8 @@ const herring = (a, b, c) => (u, v) => { u = Math.floor(u); v = Math.floor(v); c
 const planks = (a, b, c) => (u, v) => { u = Math.floor(u); v = Math.floor(v); const r = Math.floor(v / 6); return v % 6 === 0 || (u + r * 17) % 34 === 0 ? c : (r * 7 + Math.floor((u + r * 17) / 34) * 3) % 3 ? a : b; };
 const tiles = (a, b, c, n = 12) => (u, v) => { u = Math.floor(u); v = Math.floor(v); return u % n === 0 || v % n === 0 ? c : (Math.floor(u / n) + Math.floor(v / n)) % 2 ? a : b; };
 
+// Опенспейс: два ряда столов ближе к зрителю, по трое на отдел
+const STAFFP = [[6, 128], [30, 128], [54, 128], [78, 128], [102, 128], [126, 128], [6, 152], [30, 152], [54, 152], [78, 152], [102, 152], [126, 152]];
 const ROOMS = [
   { name: 'Общага, комната 667', W: 92, D: 88, H: 46, floor: herring('#d39a5c', '#c68a4c', '#a86f38'),
     wall: (u, v) => v < 1 ? '#fff6e6' : v < 20 ? ((u * 7 + v * 11) % 53 === 0 ? '#e8dcc4' : '#f4ead6') : v === 20 ? '#1f6a62' : v > 42 ? '#7a4a2a' : ((u * 5 + v * 7) % 61 === 0 ? '#3a9a8c' : '#46ac9c'), shade: .1,
@@ -106,17 +115,17 @@ const ROOMS = [
     wall: (u, v, r) => v < 1 ? '#fff6e6' : v > 46 ? '#fff6e6' : r ? (v % 6 === 0 || (u + (Math.floor(v / 6) % 2) * 6) % 12 === 0 ? '#c8a8ec' : (Math.floor(u / 12) + Math.floor(v / 6)) % 5 === 0 ? '#6a3aa8' : '#7d4cc0') : (u % 24 < 1 ? '#e0c0e8' : '#f0d8f4'), shade: .06,
     base: '#3a1c64', bed: ['bigbed', 94, 1], desks: [[34, 34], [68, 35], [102, 36], [34, 62], [68, 62]], fridge: ['fridge1', 1, 8], door: [92, 'door'], win: [42], winL: [58], extra: [['sofa', 28, 96], ['pizza', 16, 78]],
     put: { flag: ['L', 28, 48], letters: ['L', 76, 49], scarf: ['R', 1, 30], ban: ['R', 34, 76], neon: ['R', 94, 48], funko: ['L', 1, 49], sneak: [1, 24], cans: [56, 1], bar: [70, 7], hookah: [92, 82], dj: [62, 98], atomic: [114, 60] } },
-  { name: 'Офис на Савёловской', W: 138, D: 118, H: 52, floor: tiles('#d8e6f4', '#c4d8ec', '#9cb8d6', 14),
+  { name: 'Офис на Савёловской', W: 152, D: 166, H: 52, staff: STAFFP, floor: tiles('#d8e6f4', '#c4d8ec', '#9cb8d6', 14),
     wall: (u, v, r) => v < 1 ? '#fff6e6' : v > 48 ? '#1f5fc0' : v > 45 ? '#fff6e6' : r && u % 40 > 37 ? '#a8c4e0' : r ? '#e6f0fa' : '#f4f9ff', shade: .08,
-    base: '#173a78', bed: ['pod', 102, 1], desks: [[34, 34], [70, 34], [106, 36], [34, 60], [70, 60], [106, 60], [34, 86]], fridge: ['fridge1', 1, 8], door: [92, 'doorGlass'], win: [42, 72], winL: [60], extra: [],
+    base: '#173a78', bed: ['pod', 102, 1], desks: [[34, 34], [70, 34], [106, 36], [34, 60], [70, 60], [106, 60], [34, 86]], fridge: ['fridge1', 1, 8], door: [92, 'doorGlass'], win: [42, 72], winL: [60, 116, 140], extra: [['cooler', 140, 2], ['plant', 1, 114]],
     put: { flag: ['L', 28, 50], letters: ['L', 80, 51], scarf: ['R', 1, 32], ban: ['R', 44, 78], neon: ['R', 104, 51], funko: ['L', 1, 51], sneak: [1, 24], cans: [52, 1], bar: [70, 7], hookah: [98, 84], dj: [62, 100], atomic: [1, 74] } },
-  { name: 'Москва-Сити, 54 этаж', W: 140, D: 116, H: 56, floor: tiles('#1c2244', '#222a52', '#ffc83a', 24),
+  { name: 'Москва-Сити, 54 этаж', W: 152, D: 166, H: 56, staff: STAFFP, floor: tiles('#1c2244', '#222a52', '#ffc83a', 24),
     wall: (u, v, r) => v < 1 ? '#ffc83a' : v > 53 ? '#ffc83a' : u % 30 < 2 ? '#10142c' : v < 4 ? '#10142c' : null, shade: 0, glass: true,
-    base: '#0c1024', bed: ['pod', 104, 1], desks: [[34, 34], [70, 34], [107, 36], [34, 60], [70, 60], [107, 60], [30, 86], [64, 86]], fridge: ['fridge1', 1, 8], door: [92, 'doorGlass'], win: [], winL: [], extra: [],
+    base: '#0c1024', bed: ['pod', 104, 1], desks: [[34, 34], [70, 34], [107, 36], [34, 60], [70, 60], [107, 60], [30, 86], [64, 86]], fridge: ['fridge1', 1, 8], door: [92, 'doorGlass'], win: [], winL: [], extra: [['cooler', 140, 2], ['plant', 1, 114]],
     put: { flag: ['L', 28, 54], letters: ['L', 80, 55], scarf: ['R', 1, 36], ban: ['R', 50, 82], neon: ['R', 104, 54], funko: ['L', 1, 53], sneak: [1, 24], cans: [56, 1], bar: [74, 7], hookah: [100, 82], dj: [66, 102], atomic: [1, 74] } },
-  { name: 'Сан-Франциско, гараж за 4 500 $', W: 140, D: 118, H: 50, floor: planks('#f0dcb4', '#e6cfa2', '#c8ac7c'),
+  { name: 'Сан-Франциско, гараж за 4 500 $', W: 152, D: 166, H: 50, staff: STAFFP, floor: planks('#f0dcb4', '#e6cfa2', '#c8ac7c'),
     wall: (u, v, r) => v < 1 ? '#ffffff' : v > 46 ? '#0e7c86' : r ? (v % 5 === 0 ? '#1f9aa4' : '#35b8c0') : (v % 5 === 0 ? '#ffd0d8' : '#ffe6ea'), shade: .06,
-    base: '#0a5a63', bed: ['bigbed', 102, 1], desks: [[34, 34], [70, 35], [107, 36], [34, 60], [70, 60], [107, 60], [30, 86], [64, 86]], fridge: ['fridge1', 1, 8], door: [92, 'doorGlass'], win: [42, 72], winL: [60], extra: [],
+    base: '#0a5a63', bed: ['bigbed', 102, 1], desks: [[34, 34], [70, 35], [107, 36], [34, 60], [70, 60], [107, 60], [30, 86], [64, 86]], fridge: ['fridge1', 1, 8], door: [92, 'doorGlass'], win: [42, 72], winL: [60, 116, 140], extra: [['cooler', 140, 2], ['plant', 1, 114]],
     put: { flag: ['L', 28, 48], letters: ['L', 80, 49], scarf: ['R', 1, 30], ban: ['R', 44, 76], neon: ['R', 104, 49], funko: ['L', 1, 49], sneak: [1, 24], cans: [52, 1], bar: [70, 7], hookah: [100, 84], dj: [66, 102], atomic: [1, 74] } }
 ];
 const PHASES = {

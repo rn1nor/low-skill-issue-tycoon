@@ -59,6 +59,19 @@ const CH = {
   vc2: { hair: 'neat', A: '#1c1420', D: '#3a3040', skin: 3, body: 'vest', H: '#23283a', W: '#fff0d8', L: '#ff7a1f', x: ['specs'], T: '#3a4a78' },
   vc3: { hair: 'split', A: '#e8c070', D: '#e8c070', body: 'suit', H: '#ff7a1f', L: '#fff6e6', T: '#5a3a28' },
   cop: { hair: 'cap', A: '#25344f', C: '#151f33', D: '#ffd23f', body: 'suit', H: '#3a5078', L: '#25344f', T: '#25344f', S: '#1c1118' },
+  // сотрудники: по трое на отдел, номер как в DEPT
+  st0: { hair: 'messy', A: '#2b2030', C: '#1c1420', skin: 2, body: 'tee', H: '#7fd08a', L: '#1c1118', x: ['specs'], T: '#3a4a78' },
+  st1: { hair: 'bowl', A: '#a8642c', D: '#d08a4a', body: 'hoodie', H: '#8a5cc2', L: '#ffd23f', x: ['phones'], T: '#2f3a5c' },
+  st2: { hair: 'curls', A: '#5a3420', D: '#8a5a38', skin: 3, body: 'hoodie', H: '#ff9a3d', L: '#fff6e6', T: '#3a4152' },
+  st3: { hair: 'slick', A: '#3f2214', D: '#6a4028', body: 'suit', H: '#2f4a8a', L: '#e5262d', x: ['airpods'], T: '#25344f', S: '#1c1118' },
+  st4: { hair: 'neat', A: '#e0c070', D: '#fff0b0', skin: 1, body: 'suit', H: '#5a6274', L: '#ffd23f', x: ['airpods'], T: '#3a4152', S: '#1c1118' },
+  st5: { hair: 'split', A: '#8a3a22', D: '#a84a2c', skin: 2, body: 'suit', H: '#b0325a', L: '#fff0d8', x: ['lashes'], T: '#2b2030', S: '#1c1118' },
+  st6: { hair: 'bun', A: '#d8a050', D: '#f4cc80', skin: 2, body: 'vest', H: '#d86a8a', W: '#fff6e6', L: '#ffd23f', x: ['lashes'], T: '#59506b' },
+  st7: { hair: 'curls', A: '#2b1a16', D: '#5a3a2c', skin: 3, body: 'tee', H: '#2aa198', L: '#fff6e6', x: ['specs', 'lashes'], T: '#3a4a78' },
+  st8: { hair: 'split', A: '#e0602a', D: '#f08040', body: 'vest', H: '#4a7a5a', W: '#fff0d8', L: '#ffd23f', x: ['lashes'], T: '#4a3a28' },
+  st9: { hair: 'bald', C: '#4a3020', skin: 1, body: 'vest', H: '#3a5078', W: '#dfe8f4', L: '#e5262d', x: ['beard'], T: '#2b2f3f', S: '#1c1118' },
+  st10: { hair: 'neat', A: '#3a2a22', D: '#6a4a38', skin: 1, body: 'vest', H: '#7a5ac2', W: '#fff6e6', L: '#ffd23f', x: ['shades'], T: '#8a7a5a' },
+  st11: { hair: 'slick', A: '#a8a4ac', D: '#d8d4dc', body: 'suit', H: '#23283a', L: '#e5262d', x: ['stache'], T: '#23283a', S: '#1c1118' },
   courier: { hair: 'cap', A: '#ffd23f', C: '#c98a00', D: '#1c1118', skin: 3, body: 'hoodie', H: '#ffd23f', L: '#1c1118', T: '#1c1c28' }
 };
 // Клодовский крабик

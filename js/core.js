@@ -7,9 +7,9 @@ const ST = [
   { n: 'Общага', to: 'Однушка в Бирюлёво', desks: 3, mul: 1, prod: 2, lv: 2, dl: 1, move: 8000 },
   { n: 'Однушка', to: 'Хакерхаус с кентами', desks: 4, mul: 1.5, prod: 3, lv: 3, dl: 2, move: 120e3 },
   { n: 'Хакерхаус', to: 'Офис на Савёловской', desks: 5, mul: 2.2, prod: 4, lv: 4, dl: 3, move: 1.6e6 },
-  { n: 'Офис', to: 'Башня в Москва-Сити', desks: 7, mul: 3.2, prod: 5, lv: 5, dl: 4, move: 20e6 },
-  { n: 'Сити', to: 'Y Combinator', desks: 8, mul: 4.5, prod: 6, lv: 5, dl: 4, move: 0 },
-  { n: 'Калифорния', to: '', desks: 8, mul: 25, prod: 8, lv: 5, dl: 4, move: 0 }
+  { n: 'Офис', to: 'Башня в Москва-Сити', desks: 7, mul: 3.2, prod: 5, lv: 5, dl: 4, move: 20e6, dep: 3 },
+  { n: 'Сити', to: 'Y Combinator', desks: 8, mul: 4.5, prod: 6, lv: 5, dl: 4, move: 0, dep: 4 },
+  { n: 'Калифорния', to: '', desks: 8, mul: 25, prod: 8, lv: 5, dl: 4, move: 0, dep: 4 }
 ];
 const RANK = ['Вкатун', 'Джун', 'Мидл', 'Синьор', 'Тимлид', 'Легенда'], RMUL = [1, 2, 4, 8, 16, 32], RANKC = [120, 1600, 22e3, 260e3, 3e6];
 const DESKN = ['Ноут с рынка', 'Ноут без крошек', 'Ноут и монитор', 'Три монитора', 'ЦУП'], DSPD = [1, 1.35, 1.8, 2.4, 3.2], DESKUP = [350, 6500, 60e3, 700e3];
@@ -41,6 +41,13 @@ const ITEM = {
   dj: { n: 'Диджей-пульт', s: 'Пульт', e: 'Swarm 30 сек вместо 20', c: 900e3, st: 3, rest: 1, sp: .1, sw: 10 },
   atomic: { n: 'Своя пивоварня', s: 'Пивоварня', e: 'Варит «Прачечную». Доход ×2', c: 14e6, st: 3, mul: 2 }
 };
+// ---------- отделы: с офиса в контору набиваются люди. Каждый переезд приводит один отдел сам, остальные нанимаешь ----------
+const DEPT = [
+  { k: 'dev', n: 'Отдел джунов', e: 'Все кодят +10%', c: 1e6, sp: .1, who: ['Джун', 'Стажёр', 'Джун джуна'] },
+  { k: 'sales', n: 'Отдел продаж', e: 'Прод +50%', c: 1.4e6, prod: .5, who: ['Сейлз', 'Холодный звонок', 'Тёплый лид'] },
+  { k: 'hr', n: 'Отдел кадров', e: 'Фичи дороже +20%', c: 5e6, pay: .2, who: ['Эйчар', 'Кадры', 'Корпоратив'] },
+  { k: 'mgr', n: 'Отдел созвонов', e: 'Призы на хаках +50%', c: 12e6, prize: .5, who: ['Менеджер', 'Скрам-мастер', 'Менеджер менеджера'] }
+], depMax = () => ST[S.stage].dep || 0;
 const KICKC = [97000, 99500, 100000, 109000, 118000, 143000], KICK_ST = 2;       // порядок как в KICKS
 const YC_ST = [0, 0, 0, .02, 1, 100], YC_NO = [0, 0, 0, .01, .2, 0], YC_IN = 5, INTROC = 12e6, YC_KICK = .25, YC_CD = 40, YC_OPEN = 3;
 const SW = { t: 20, cd: 70, k: 2.5, ban: .3, jail: 45, hand: .6 };
@@ -52,11 +59,13 @@ const DIFF = [
 const FSI_ST = 2, FSI_PAY = 1e6, FSI = [{ n: 'Заявка', T: 80, w: 1 }, { n: 'Экспертиза', T: 60 }, { n: 'Договор', T: 45 }, { n: 'Отчёт', T: 90, w: 1 }, { n: 'Казначейство', T: 45 }], FSI_BACK = 35;
 let S;
 const kent0 = () => ({ lv: 0, desk: 0, en: ENER * (.4 + R_() * .6), p: 0, rest: '', rt: 0, buf: 20 });
-const fresh = () => ({ v: VER, t: 0, last: Date.now(), money: 60, total: 0, stage: 0, here: 0, team: ['hero'], k: { hero: kent0() }, items: {}, kicks: 0, crabs: 1, prod: [], hack: null, offers: [], hacks: 0, wins: 0, ded: 0, bans: 0, noban: 0,
-  sw: 0, swcd: 0, swn: 0, ban: 0, boost: 0, yc: { n: 0, cd: 0, last: '' }, int: 0, q: 0, pos: {}, rec: {}, fun: {}, used: {}, run: 0, won: 0, ev: 60, play: 0, seen: {}, cand: [], qb: 0, intro: 0, fsi: null, fsiN: 0 });
+const fresh = () => ({ v: VER, t: 0, last: Date.now(), money: 60, total: 0, stage: 0, here: 0, team: ['hero'], k: { hero: kent0() }, items: {}, dept: 0, kicks: 0, crabs: 1, prod: [], hack: null, offers: [], hacks: 0, wins: 0, ded: 0, bans: 0, noban: 0,
+  sw: 0, swcd: 0, swn: 0, ban: 0, boost: 0, yc: { n: 0, cd: 0, last: '' }, int: 0, q: 0, pos: {}, rec: {}, fun: {}, used: {}, run: 0, won: 0, ev: 60, play: 0, seen: {}, cand: [], qb: 0, intro: 0, fsi: null, fsiN: 0, nick: '', face: 'hero', key: '', pub: 0, del: 0, past: 0 });
+// Сколько отделов положено жилью бесплатно: в офисе два, в Сити три
+const crew = () => { S.dept = Math.min(depMax(), Math.max(S.dept, S.stage > 2 ? S.stage - 1 : 0)); };
 const paper = id => !!S.fsi && S.fsi.who === id;
 const team = () => S.team, K = id => S.k[id], has = id => !!S.items[id];
-const sum = (f, z = 0) => { for (const id in S.items) z += ITEM[id][f] || 0; return z; };
+const sum = (f, z = 0) => { for (const id in S.items) z += ITEM[id][f] || 0; for (let i = 0; i < S.dept; i++) z += DEPT[i][f] || 0; return z; };
 const trait = f => S.team.reduce((a, id) => a + (KENT[id][f] || 0), 0);
 // ---------- скорость и деньги ----------
 const crabsOn = () => S.ban > 0 ? 0 : S.crabs - 1;
@@ -123,6 +132,7 @@ const BUY = {
   rank: id => { const l = K(id).lv; return l < 5 ? { c: RANKC[l], lock: l >= ST[S.stage].lv } : null; },
   desk: id => { const l = K(id).desk; return l < 4 ? { c: DESKUP[l], lock: l >= ST[S.stage].dl } : null; },
   item: id => S.items[id] ? null : { c: ITEM[id].c, lock: ITEM[id].st > S.stage },
+  dept: () => S.dept < depMax() ? { c: DEPT[S.dept].c } : null,
   crab: () => S.crabs <= CRABC.length ? { c: CRABC[S.crabs - 1] } : null,
   kick: () => S.kicks < 6 ? { c: KICKC[S.kicks], lock: S.stage < KICK_ST } : null,
   intro: () => S.stage === 4 && S.intro < 12 ? { c: nice(INTROC * Math.pow(1.6, S.intro)) } : null,
@@ -131,7 +141,7 @@ const BUY = {
 const quote = (k, id) => BUY[k](id), canB = (k, id) => { const q = quote(k, id); return !!q && !q.lock && S.money >= q.c; };
 function buy(k, id) {
   if (!canB(k, id)) return false; S.money -= quote(k, id).c;
-  if (k === 'seat') { S.team.push(id); S.k[id] = kentNew(); } else if (k === 'rank') K(id).lv++; else if (k === 'desk') K(id).desk++; else if (k === 'item') S.items[id] = 1; else if (k === 'crab') S.crabs++; else if (k === 'kick') S.kicks++; else if (k === 'intro') S.intro++; else if (k === 'move') S.stage++;
+  if (k === 'seat') { S.team.push(id); S.k[id] = kentNew(); } else if (k === 'rank') K(id).lv++; else if (k === 'desk') K(id).desk++; else if (k === 'item') S.items[id] = 1; else if (k === 'crab') S.crabs++; else if (k === 'kick') S.kicks++; else if (k === 'intro') S.intro++; else if (k === 'dept') S.dept++; else if (k === 'move') { S.stage++; if (depMax()) { S.dept++; crew(); } }
   return true;
 }
 // Новые кенты приходят уже не с нуля: в офис Вкатунов не берут

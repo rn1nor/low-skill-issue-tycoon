@@ -13,7 +13,7 @@ function load(d = null) {
   const h = window.claude && window.claude.hot; if (!d && h && h.data && h.data.v === VER) d = h.data; if (!d) try { d = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { }
   const f = fresh(); if (!d || d.v !== VER || !Array.isArray(d.team) || !d.k || !(d.stage >= 0 && d.stage < 6) || !isFinite(d.money) || d.money === null) return f;
   d = { ...f, ...d }; for (const k in f) if (k !== 'hack' && (d[k] == null || typeof d[k] !== typeof f[k] || Array.isArray(d[k]) !== Array.isArray(f[k]))) d[k] = f[k];
-  const N = (v, a, b) => Math.max(a, Math.min(b, Math.floor(+v) || 0)); d.stage = N(d.stage, 0, 5); d.kicks = N(d.kicks, 0, 6); d.crabs = N(d.crabs, 1, 6); d.intro = N(d.intro, 0, 12); d.q = N(d.q, 0, 99); d.prod = d.prod.filter(p => p && p.n && isFinite(p.inc)); d.offers = d.offers.filter(o => o && DIFF[o.d]); d.cand = d.cand.filter(k => KENT[k]); if (d.hack && !(d.hack.need > 0 && d.hack.t > 0 && isFinite(d.hack.done) && isFinite(d.hack.inc))) d.hack = null; if (!d.yc || !isFinite(d.yc.n)) d.yc = f.yc; if (d.fsi && !(FSI[d.fsi.st] && isFinite(d.fsi.t) && d.fsi.T > 0 && (!d.fsi.who || d.team.includes(d.fsi.who)))) d.fsi = null;
+  const N = (v, a, b) => Math.max(a, Math.min(b, Math.floor(+v) || 0)); d.stage = N(d.stage, 0, 5); d.dept = N(d.dept, 0, 4); d.pub = d.pub ? 1 : 0; d.past = Math.max(0, d.past) || 0; if (!/^[0-9a-f]{32}$/.test(d.key)) d.key = ''; d.kicks = N(d.kicks, 0, 6); d.crabs = N(d.crabs, 1, 6); d.intro = N(d.intro, 0, 12); d.q = N(d.q, 0, 99); d.prod = d.prod.filter(p => p && p.n && isFinite(p.inc)); d.offers = d.offers.filter(o => o && DIFF[o.d]); d.cand = d.cand.filter(k => KENT[k]); if (d.hack && !(d.hack.need > 0 && d.hack.t > 0 && isFinite(d.hack.done) && isFinite(d.hack.inc))) d.hack = null; if (!d.yc || !isFinite(d.yc.n)) d.yc = f.yc; if (d.fsi && !(FSI[d.fsi.st] && isFinite(d.fsi.t) && d.fsi.T > 0 && (!d.fsi.who || d.team.includes(d.fsi.who)))) d.fsi = null;
   const old = p => p && / для /.test(p.n) && !IDEA.some(i => i[0] === p.n), re = p => { const i = IDEA[Math.floor(Math.random() * IDEA.length)]; p.n = i[0]; p.ic = i[1]; }; d.prod.forEach(p => old(p) && re(p)); if (old(d.hack)) re(d.hack); if (d.offers.some(old)) d.offers = [];
   d.team = d.team.filter(id => KENT[id] && d.k[id]); if (d.team[0] !== 'hero') return f; for (const id of d.team) { const k = d.k[id] = { ...kent0(), ...d.k[id], rest: '', rt: 0 }; k.lv = N(k.lv, 0, 5); k.desk = N(k.desk, 0, 4); } for (const id in d.items) if (!ITEM[id]) delete d.items[id]; return d;
 }
@@ -21,7 +21,8 @@ function load(d = null) {
 const sized = (c, k) => { c.style.width = c.width * k + 'px'; c.style.height = c.height * k + 'px'; return c; };
 const fit = (c, w, h) => { const d = Math.min(3, devicePixelRatio || 1), k = Math.min(w / c.width, h / c.height); return sized(c, k >= 1 ? Math.min(3, Math.floor(k * d) / d) : k); };
 const pic = (k, w = 52, h = 46) => `<i class="pic" data-pic="${k}" data-w="${w}" data-h="${h}" style="width:${w}px;height:${h}px"></i>`;
-const DRAW = { kent: id => portrait(id, { bust: 1 }), item: id => thingIcon(id === 'fridge' ? ROOMS[S.stage].fridge[0] : id, S), desk: l => thingIcon('desk' + l, S), crab: () => portrait('claude', { up: 1 }), jail: () => portrait('claude', { cage: 1, off: 1 }), kick: i => kickIcon(+i), fig: id => icon(FIG[id] || FIG.crab), home: i => icon(HOMES[i]), nav: id => navIcon(id, 1), club: () => miniPic(1), run: () => miniPic(0) };
+const crown = () => { const B = new Buf(13, 12, 1, 1); B.map(['Y....Y....Y', 'YY..YYY..YY', 'YYYYYYYYYYY', 'YYRYYBYYRYY', 'YYYYYYYYYYY', 'yyyyyyyyyyy', '...........', 'YYYYYYYYYYY'], { Y: '#ffd23f', y: '#c98a00', R: '#e5262d', B: '#7fd0ff' }, 0, 1); const c = B.canvas(); c.className = 'px'; return c; };
+const DRAW = { crown, kent: id => portrait(id, { bust: 1 }), item: id => thingIcon(id === 'fridge' ? ROOMS[S.stage].fridge[0] : id, S), desk: l => thingIcon('desk' + l, S), crab: () => portrait('claude', { up: 1 }), jail: () => portrait('claude', { cage: 1, off: 1 }), kick: i => kickIcon(+i), fig: id => icon(FIG[id] || FIG.crab), home: i => icon(HOMES[i]), nav: id => navIcon(id, 1), club: () => miniPic(1), run: () => miniPic(0) };
 // Сценка для карточки мини-игры
 function miniPic(club) { const w = 170, h = 54, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; c.className = 'px'; const P = (id, X, Y) => { const s = portrait(id); x.drawImage(s, X, Y - s.height); };
   if (club) { x.fillStyle = '#23101f'; x.fillRect(0, 0, w, h); ['#b5305a', '#c98a2a', '#2a9a8c', '#7a3ab0', '#b5305a'].forEach((q, i) => { x.globalAlpha = .55; x.fillStyle = q; x.beginPath(); x.moveTo(17 + i * 34, 0); x.lineTo(i * 34 + (i % 2 ? -8 : 14), h); x.lineTo(i * 34 + (i % 2 ? 14 : 38), h); x.fill(); }); x.globalAlpha = 1; x.fillStyle = '#7a2a6a'; x.fillRect(0, h - 9, w, 9); ['alt', 'vibe', 'gryaz', 'smoke', 'lady'].forEach((id, i) => P(id, 7 + i * 33, h - 3 - (i % 2) * 3)); }
@@ -35,7 +36,7 @@ document.addEventListener('pointerdown', () => { SND.live = 1; GM.down = 1; }, t
 for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, () => { setTimeout(() => { GM.down = 0; if (GM.dirty) draw(); }, 30); const f = document.activeElement; if (f && f.matches('button')) f.blur(); }, true);
 addEventListener('keydown', e => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || !$('#mini').hidden) return; const k = e.key.toLowerCase(), m = !$('#ded').hidden ? $('#ded') : !$('#modal').hidden ? $('#modal') : null; let b = null;
-  if (m) { if ((k === ' ' || k === 'enter') && !(document.activeElement && document.activeElement.matches('button'))) b = $('.btn.y', m); else if ('123'.includes(k)) b = $$('.pickme', m)[+k - 1]; else if (k === 'escape') b = $('[data-a=close]', m); }
+  if (m) { if ((k === ' ' || k === 'enter') && !(document.activeElement && document.activeElement.matches('button'))) b = $('.btn.y', m); else if ('123'.includes(k)) b = $$('.pickme', m)[+k - 1]; else if (k === 'escape') b = $('[data-a=close]', m) || $('[data-a=top]', m); }
   else if ('12345'.includes(k)) return A.tab(TABS[+k - 1][0]); else if (k === 's' || k === 'ы') return $('#swarm').hidden ? 0 : A.swarm(); else if (k === 'm' || k === 'ь') b = $('#snd'); else if (k === 'escape' && W.edit) return A.edit();
   if (b) { e.preventDefault(); b.click(); }
 });
@@ -45,7 +46,7 @@ A.close = () => { closeModal(); sfx.tap(); draw(); };
 
 // ---------- верх, цель, вкладки ----------
 const TABS = [['build', 'Стройка'], ['team', 'Кенты'], ['hack', 'Хаки'], ['yc', 'YC'], ['fun', 'Движ']];
-const anyCan = { build: () => canB('seat') || canB('crab') || Object.keys(ITEM).some(id => canB('item', id)), team: () => S.team.some(id => canB('rank', id) || canB('desk', id)), hack: () => !S.hack || fsiOpen() || !!fsiNeed(), yc: () => S.stage < 5 && ((S.stage >= YC_OPEN && S.yc.cd <= 0 && S.prod.length > 0) || canB('kick') || canB('intro')), fun: () => ['club', 'run'].some(k => funReady(k)) && S.stage > 0 };
+const anyCan = { build: () => canB('seat') || canB('crab') || Object.keys(ITEM).some(id => canB('item', id)), team: () => canB('dept') || S.team.some(id => canB('rank', id) || canB('desk', id)), hack: () => !S.hack || fsiOpen() || !!fsiNeed(), yc: () => S.stage < 5 && ((S.stage >= YC_OPEN && S.yc.cd <= 0 && S.prod.length > 0) || canB('kick') || canB('intro')), fun: () => ['club', 'run'].some(k => funReady(k)) && S.stage > 0 };
 function nav() { const e = $('#nav'); if (!e.children.length) { e.innerHTML = TABS.map(([k, n]) => `<button data-a="tab:${k}" id="nav_${k}">${pic('nav:' + k, 26, 24)}<span>${n}</span></button>`).join(''); pics(e); } TABS.forEach(([k]) => { const b = $('#nav_' + k); b.classList.toggle('on', GM.tab === k); b.classList.toggle('dot', !!anyCan[k]()); }); }
 A.tab = k => { if (W.edit) A.edit(); if (GM.tab !== k) sfx.tap(); GM.tab = k; draw(); };
 const HOMEN = ['Съехать в однушку', 'Снять хакерхаус', 'Снять офис', 'Въехать в Москва-Сити'];
@@ -55,15 +56,16 @@ function live() {
   if (!g.hidden) { const p = q ? Math.min(1, S.money / q.c) : ycChance() / 100, ok = q && p >= 1, h = `<b>${q ? ok ? 'ПЕРЕЕХАТЬ' : HOMEN[S.stage] : 'Попасть в Y Combinator'}</b><em>${ok ? '-' + rub(q.c) : q ? rub(q.c) : pct(ycChance())}</em><i><u></u></i>`; if (g._h !== h) g.innerHTML = g._h = h; $('u', g).style.width = p * 100 + '%'; g.classList.toggle('ok', !!ok); g.classList.toggle('yc', yc); }
   const h = S.hack, e = $('#hack'); e.hidden = !h && (GM.tc || (S.team.length < 2 && !S.hacks)); if (h) { const hot = h.t < 12 || h.done / h.need < (h.T - h.t) / h.T - .22, H = `<b>${esc(h.n)}</b><em></em><i><u></u></i><small></small>`; if (e._h !== H) e.innerHTML = e._h = H; $('em', e).textContent = mmss(h.t); $('small', e).textContent = `${Math.min(h.done, h.need)} из ${h.need} фич`; $('u', e).style.width = Math.min(100, h.done / h.need * 100) + '%'; e.className = hot ? 'hot' : ''; } else { const H = '<b>Дедлайна нет. Взять хакатон</b>'; if (e._h !== H) e.innerHTML = e._h = H; e.className = 'free'; }
   if (W.top0 === undefined) W.top0 = W.top; W.top = innerWidth < 960 && !$('#hack').hidden ? Math.max(W.top0, $('#hack').offsetTop + $('#hack').offsetHeight + 4) : W.top0;
-  const s = $('#swarm'); if (!s.hidden) { const c = $('#scene').getBoundingClientRect(), r = s.getBoundingClientRect(); W.block = [r.left - c.left - 4, r.top - c.top - 4, r.right - c.left, r.bottom - c.top + 9]; } else W.block = null; const on_ = S.swn > 0 || S.sw > 0 || S.wins > 0; s.hidden = !on_ || !!W.edit; if (on_) { const st = S.ban > 0 ? 'ban' : S.sw > 0 ? 'on' : S.swcd > 0 ? 'cd' : 'ok', H = { ban: S.told ? '<b>Клод<br>в бане</b><i>кодим руками</i><small></small>' : '<b>I\'m not<br>fucking owner</b><i>жми: срок вдвое</i><small></small>', on: '<b>SWARM<br>×2,5</b><small></small>', cd: '<b>SWARM<br>устал</b><small></small>', ok: `<b>START<br>SWARMING</b><small>${S.swn ? `×2,5, бан ${has('ban') ? 15 : 30}%` : 'кодят ×2,5'}</small>` }[st]; if (s._h !== H) s.innerHTML = s._h = H; if (st !== 'ok') $('small', s).textContent = mmss(st === 'ban' ? S.ban : st === 'on' ? S.sw : S.swcd); s.className = st + (st === 'ban' && !S.told ? ' hit' : ''); }
+  const s = $('#swarm'); if (!s.hidden) { const c = $('#scene').getBoundingClientRect(), r = s.getBoundingClientRect(); W.block = [r.left - c.left - 4, r.top - c.top - 4, r.right - c.left, r.bottom - c.top + 9]; } else W.block = null; const on_ = S.swn > 0 || S.sw > 0 || S.wins > 0; s.hidden = !on_ || !!W.edit; if (on_) { const st = S.ban > 0 ? 'ban' : S.sw > 0 ? 'on' : S.swcd > 0 ? 'cd' : 'ok', H = { ban: S.told ? '<b>Клод<br>в бане</b><i>кодим руками</i><small></small>' : '<b>I\'m not<br>fucking owner</b><i>жми: срок вдвое</i><small></small>', on: '<b>SWARM<br>×2,5</b><small></small>', cd: '<b>SWARM<br>устал</b><small></small>', ok: `<b>SWARM<br>IT</b><small>${S.swn ? `×2,5, бан ${has('ban') ? 15 : 30}%` : 'кодят ×2,5'}</small>` }[st]; if (s._h !== H) s.innerHTML = s._h = H; if (st !== 'ok') $('small', s).textContent = mmss(st === 'ban' ? S.ban : st === 'on' ? S.sw : S.swcd); const c = st + (st === 'ban' && !S.told ? ' hit' : ''); if (s._c !== c) s.className = s._c = c; }
   $$('[data-c]').forEach(b => { const c = +b.dataset.c, ok = S.money >= c; b.classList.toggle('ok', ok); b.style.setProperty('--p', Math.min(100, S.money / c * 100) + '%'); const pd = b.classList.contains('pad') && W.pads.find(p => p.e === b); if (pd) pd.ok = ok; });
   $$('[data-r]').forEach(b => { b.textContent = paper(b.dataset.r) ? 'пишет бумаги' : '+' + rub(calm(() => kRate(b.dataset.r))) + '/сек'; }); $$('[data-sw]').forEach(b => { b.textContent = S.sw > 0 ? 'Swarm идёт' : S.ban > 0 ? 'Клод в бане' : S.swcd > 0 ? 'Swarm через ' + mmss(S.swcd) : 'Swarm готов'; }); $$('[data-pr]').forEach(b => { b.textContent = '+' + rub(calm(prodRate)) + '/сек'; });
   $$('[data-fp]').forEach(b => { const g = S.fsi; if (g) b.style.width = Math.min(100, g.t / g.T * 100) + '%'; }); $$('[data-ft]').forEach(b => { const g = S.fsi; b.textContent = g && !fsiNeed() ? mmss(g.T - g.t) : ''; });
   $$('[data-hp]').forEach(b => { const h = S.hack; if (h) b.style.width = Math.min(100, h.done / h.need * 100) + '%'; }); $$('[data-ht]').forEach(b => { if (S.hack) b.textContent = mmss(S.hack.t); }); $$('[data-cd]').forEach(b => { const v = b.dataset.cd === 'yc' ? S.yc.cd : cdOf(b.dataset.cd); b.textContent = v > 0 ? mmss(v) : ''; if (v > 0) b._z = 1; else if (b._z) { b._z = 0; GM.dirty = 1; } }); nav();
-  if (GM.dirty && !GM.down) draw();
+  $$('[data-gap]').forEach(b => { const v = gap(); b.textContent = v ? 'копим, ещё ' + rub(Math.ceil(v)) : ''; });
+  if (GM.dirty && !GM.down) draw(); point();
 }
 // Кнопка с ценой: сама желтеет, когда денег хватает, и наполняется, пока копишь
-const pr = (act, c, label = '', g = '') => `<button class="pr" data-a="${act}" data-c="${c}">${label ? `<span>${label}</span>` : ''}<b>${label ? sh(c) + '\u00a0₽' : rub(c)}</b>${g ? `<small>${g}</small>` : ''}</button>`, inc = (k, id) => { const v = plus(k, id); return v >= .1 ? '+' + sh(v) + '\u00a0₽/сек' : ''; };
+const pr = (act, c, label = '', g = '') => `<button class="pr" data-a="${act}" data-c="${c}">${label ? `<span>${label}</span>` : ''}<b${label && c >= 1e6 ? ' class="ml"' : ''}>${label ? sh(c) + '\u00a0₽' : rub(c)}</b>${g ? `<small>${g}</small>` : ''}</button>`, inc = (k, id) => { const v = plus(k, id); return v >= .1 ? '+' + (v >= 1e3 && v < 1e4 ? (Math.floor(v / 100) / 10).toLocaleString('ru-RU') + 'к' : sh(v)) + '\u00a0₽/сек' : ''; };
 const lockd = (t, s = '') => `<div class="pr lock">${s ? `<span>${s}</span>` : ''}<b>${t}</b></div>`;
 
 // ---------- вкладки ----------
@@ -80,11 +82,11 @@ const VIEW = {
     return `<h2>Кенты<small>${S.team.length} из ${cap}${S.team.length >= cap && S.stage < 4 ? ', дальше только переезд' : ''}</small></h2><div class="rows">${S.team.map(id => {
       const k = K(id), r = quote('rank', id), d = quote('desk', id), wh = ST.findIndex(s => s.lv > k.lv), wd = ST.findIndex(s => s.dl > k.desk);
       return `<div class="kr${GM.hl === id ? ' hl' : ''}" id="kr_${id}">${pic('kent:' + id, 46, 50)}<div><b>${KENT[id].n}<span class="rk r${k.lv}">${RANK[k.lv]}</span></b><em data-r="${id}"></em><small>${KENT[id].t}</small></div><div class="two">${r ? r.lock ? lockd(ST[wh].n, RANK[k.lv + 1]) : pr('rank:' + id, r.c, RANK[k.lv + 1], '+' + sh(plus('rank', id)) + '/сек') : '<div class="pr max"><b>Легенда</b></div>'}${d ? d.lock ? lockd(ST[wd].n, 'Стол') : pr('desk:' + id, d.c, 'Стол', '+' + sh(plus('desk', id)) + '/сек') : '<div class="pr max"><b>ЦУП</b></div>'}</div></div>`;
-    }).join('')}${q ? `<div class="kr add"><i class="pic" style="width:46px">+</i><div><b>Свободный стол</b><small>Посади ещё одного</small></div><div class="two">${pr('seat', q.c, 'Нанять')}</div></div>` : ''}</div>`;
+    }).join('')}${q ? `<div class="kr add"><i class="pic" style="width:46px">+</i><div><b>Свободный стол</b><small>Посади ещё одного</small></div><div class="two">${pr('seat', q.c, 'Нанять')}</div></div>` : ''}</div>${depts()}`;
   },
   hack() {
     const h = S.hack; let a = ''; if (!h) { offers(); a = `<h2>Хакатоны<small>каждая фича кента идёт в зачёт</small></h2><div class="ofs">${S.offers.map((o, i) => { const D = DIFF[o.d], t = terms(o); return `<button class="of d${o.d}" data-a="take:${i}">${pic('fig:' + o.ic, 40, 36)}<div><b>${esc(o.n)}</b><small>${esc(o.h)}</small><span>${feats(t.need)} за ${mmss(t.T)}. <u>${!S.hacks ? 'успеете' : S.ban > 0 && o.d === 1 ? 'в бане не успеть' : D.n}</u>${o.d === 2 ? '. <u data-sw></u>' : ''}</span></div><em>+${rub(t.prize)}<small>${prodGain(t.inc) > .05 ? `и +${rub(prodGain(t.inc))}/сек` : 'в прод не влезет'}</small></em></button>`; }).join('')}</div>`; }
-    else a = `<h2>Пилим<small data-ht></small></h2><div class="now">${pic('fig:' + h.ic, 56, 50)}<div><b>${esc(h.n)}</b><small>${esc(h.h)}</small><span>Приз ${rub(h.prize)}${prodGain(h.inc) > .05 ? ` и +${rub(prodGain(h.inc))}/сек` : ''}</span></div><i><u data-hp></u></i></div><p class="note">Кенты сдадут сами.${$('#swarm').hidden || S.sw > 0 || S.swcd > 0 || S.ban > 0 ? '' : ' Мало времени? START SWARMING'}</p>`;
+    else a = `<h2>Пилим<small data-ht></small></h2><div class="now">${pic('fig:' + h.ic, 56, 50)}<div><b>${esc(h.n)}</b><small>${esc(h.h)}</small><span>Приз ${rub(h.prize)}${prodGain(h.inc) > .05 ? ` и +${rub(prodGain(h.inc))}/сек` : ''}</span></div><i><u data-hp></u></i></div><p class="note">Кенты сдадут сами.${$('#swarm').hidden || S.sw > 0 || S.swcd > 0 || S.ban > 0 ? '' : ' Мало времени? Жми SWARM IT'}</p>`;
     const n = ST[S.stage].prod; return a + VIEW.fsi() + `<h3>Прод<small data-pr></small></h3><div class="prod">${S.prod.map(p => `<div>${pic('fig:' + p.ic, 30, 28)}<b>${esc(p.n)}</b><em>+${rub(p.inc * prodMul())}/сек</em></div>`).join('')}${Array.from({ length: Math.max(0, n - S.prod.length) }, () => '<div class="no"><b>Пусто. Сдай хакатон</b></div>').slice(0, 2).join('')}</div>${S.prod.length >= n ? '<p class="note">Мест нет. Новый проект вытеснит самый слабый</p>' : ''}`;
   },
   // Грант: строка в хаках, без отдельной вкладки
@@ -102,6 +104,9 @@ const VIEW = {
   },
   fun() { return `<h2>Движ<small>сыграл хорошо, весь доход ×2</small></h2><div class="mgs">${[['club', 'Клуб', 'Китай-город. Жми в бит'], ['run', 'Забег', 'Беги на сдачу, лови банки']].map(([k, n, t]) => `<div class="mg">${pic(k, 340, 84)}<div><b>${n}</b><small>${t}</small></div><em>${S.rec[k] || 0}<small>рекорд</small></em>${funReady(k) ? `<button class="pr ok go" data-a="play:${k}"><b>Погнали</b></button>` : `<div class="pr lock"><span>отдых</span><b data-cd="${k}"></b></div>`}</div>`).join('')}</div>${S.boost > 0 ? '<p class="note">Доход ×2 уже идёт</p>' : ''}${GM.last ? '<button class="btn" data-a="share">Картинка для чата</button>' : ''}`; }
 };
+// Отделы: сидят своим рядом, у каждого один понятный плюс
+const depts = () => { if (!depMax()) return ''; const q = quote('dept'), n = S.dept, f = i => `<i class="trio">${[0, 1, 2].map(j => pic('kent:st' + (i * 3 + j), 30, 34)).join('')}</i>`, row = (i, b) => `<div class="kr dp">${f(i)}<div><b>${DEPT[i].n}</b><small>${DEPT[i].e}</small></div>${b}</div>`;
+  return `<h3>Отделы<small>в конторе ${S.team.length + n * 3} ${plur(S.team.length + n * 3, 'человек', 'человека', 'человек')}</small></h3><div class="rows">${q ? row(n, `<div class="two">${pr('dept', q.c, 'Нанять', inc('dept'))}</div>`) : ''}${DEPT.slice(0, n).map((d, i) => row(i, '')).join('')}${!q && n < DEPT.length ? row(n, `<div class="two">${lockd('Сити')}</div>`) : ''}</div>`; };
 const card = (p, n, t, b, g = '', cls = '') => `<div class="it ${cls}">${pic(p, 58, 54)}<div><b>${n}</b>${g ? `<em>${g}</em>` : ''}<small>${t}</small></div>${b}</div>`;
 // Интро к партнёрам: деньги превращаются в шанс
 const canIntro = () => { const q = quote('intro'); return S.stage === 4 ? `<div class="grid one">${card('kent:vc', 'Тёплое интро', ['Влад знает партнёра', 'Партнёр знает Влада', 'Влад и есть партнёр', 'Мама Влада замолвит'][S.intro % 4], q ? pr('intro', q.c) : lockd('Тебя уже все знают'), '+5% к шансу')}</div>` : ''; };
@@ -109,8 +114,8 @@ const mood = () => { const d = document.documentElement; if (d.dataset.st === St
 const wipe = () => { const o = $('#wipe'); if (o) o.remove(); const e = document.createElement('div'); e.id = 'wipe'; e.innerHTML = `<i></i><b>${ROOMS[S.stage].name}</b><small>${['', 'Своя кухня. Общая с тараканами', 'Все кенты в одной хате', 'Кулер, пропуска, взрослая жизнь', 'Лифт едет дольше, чем грузится прод', 'Свалили'][S.stage]}</small>`; $('i', e).append(homeIcon(S.stage, 9)); document.body.append(e); setTimeout(() => e.remove(), 2000); };
 function draw() {
   mood();
-  if (GM.down) { GM.dirty = 1; return; } GM.dirty = 0; const m = $('#main'), y = m.scrollTop, same = GM.drawn === GM.tab; m.innerHTML = VIEW[GM.tab](); pics(m); m.scrollTop = same ? y : 0; GM.drawn = GM.tab; tip(); pads(); live();
-  if (GM.hl) { const e = $('#kr_' + GM.hl); if (e && GM.tab === 'team') e.scrollIntoView({ block: 'center' }); GM.hl = ''; }
+  if (GM.down) { GM.dirty = 1; return; } GM.dirty = 0; const m = $('#main'), y = m.scrollTop, same = GM.drawn === GM.tab; m.innerHTML = VIEW[GM.tab](); pics(m); m.scrollTop = same ? y : 0; GM.drawn = GM.tab; if (!same) GM.aimK = ''; tip(); pads(); live();
+  if (GM.hl) { const e = $('#kr_' + GM.hl); if (e && GM.tab === 'team') { e.scrollIntoView({ block: 'center' }); GM.aimK = S.q + GM.tab; } GM.hl = ''; }
   if (GM.sh) { GM.sh = 0; const s = (QUEST[S.q] || {}).s, b = s ? $(s + '.ok') || $(s) : $('#main .pr.ok') || $('#main .of'); if (b) { b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk'); b.scrollIntoView({ block: 'nearest' }); } }
 }
 // Прямо в комнате: место под следующего кента и две ближайшие вещи
@@ -121,27 +126,50 @@ function pads() {
 
 // ---------- подсказки: что делать дальше ----------
 const QUEST = [
-  { t: 'Посади кента: жми на жёлтое место в комнате', s: '#main [data-a=seat]', go: 'build', ok: () => S.team.length > 1, r: 40 },
-  { t: 'Прокачай кого-нибудь до джуна: фичи вдвое дороже', s: '#main [data-a^="rank:"]', go: 'team', ok: () => S.team.some(id => K(id).lv > 0), r: 80 },
+  { k: 'seat', t: 'Посади кента: жми на жёлтое место в комнате', s: '#main [data-a=seat]', go: 'build', ok: () => S.team.length > 1, r: 40 },
+  { k: 'rank', t: 'Прокачай кого-нибудь до джуна: фичи вдвое дороже', s: '#main [data-a^="rank:"]', go: 'team', ok: () => S.team.some(id => K(id).lv > 0), r: 80 },
   { t: 'Возьми хакатон: приз сразу, проект потом капает', s: '#main .of', go: 'hack', ok: () => S.hacks > 0, r: 0 },
-  { t: 'Кенты пилят. Успей до дедлайна сверху', go: 'hack', ok: () => S.wins > 0, r: 100 },
-  { t: 'Купи холодильник: все закодят быстрее', s: '#main [data-a="item:fridge"]', go: 'build', ok: () => has('fridge'), r: 150 },
-  { t: 'Дай кому-нибудь стол получше', s: '#main [data-a^="desk:"]', go: 'team', ok: () => S.team.some(id => K(id).desk > 0), r: 250 },
-  { t: 'Жми START SWARMING: крабы ускорят всё', go: 'hack', ok: () => S.swn > 0 || S.sw > 0, r: 300 },
-  { t: 'Третий стол пустует. Посади ещё кента', s: '#main [data-a=seat]', go: 'build', ok: () => S.team.length > 2 || S.stage > 0, r: 500 },
-  { t: 'Копи на однушку: там фичи дороже и столов больше', s: '#goal', go: 'build', ok: () => S.stage > 0, r: 0 },
+  { t: 'Кенты пилят. Успей до дедлайна сверху', go: 'hack', s: '#main .of', ok: () => S.wins > 0, r: 100 },
+  { k: 'item:fridge', t: 'Купи холодильник: все закодят быстрее', s: '#main [data-a="item:fridge"]', go: 'build', ok: () => has('fridge'), r: 150 },
+  { k: 'desk', t: 'Дай кому-нибудь стол получше', s: '#main [data-a^="desk:"]', go: 'team', ok: () => S.team.some(id => K(id).desk > 0), r: 250 },
+  { t: 'Жми SWARM IT: крабы ускорят всё', s: '#swarm', go: 'hack', ok: () => S.swn > 0 || S.sw > 0, r: 300 },
+  { k: 'seat', t: 'Третий стол пустует. Посади ещё кента', s: '#main [data-a=seat]', go: 'build', ok: () => S.team.length > 2 || S.stage > 0, r: 500 },
+  { k: 'move', t: 'Копи на однушку: там фичи дороже и столов больше', s: '#goal', go: 'build', ok: () => S.stage > 0, r: 0 },
   { t: 'Сдай ещё хакатон: проект капает, пока ты спишь', s: '#main .of', go: 'hack', ok: () => S.wins > S.qb, r: 2000 },
-  { t: 'Купи второго Клода', s: '#main [data-a=crab]', go: 'build', ok: () => S.crabs > 1, r: 2000 },
-  { t: 'Доведи кого-нибудь до синьора', s: '#main [data-a^="rank:"]', go: 'team', ok: () => S.team.some(id => K(id).lv > 2), r: 8000 },
-  { t: 'Дальше хакерхаус. Там пять столов', s: '#goal', go: 'team', ok: () => S.stage > 1, r: 0 },
+  { k: 'crab', t: 'Купи второго Клода', s: '#main [data-a=crab]', go: 'build', ok: () => S.crabs > 1, r: 2000 },
+  { k: 'rank', t: 'Доведи кого-нибудь до синьора', s: '#main [data-a^="rank:"]', go: 'team', ok: () => S.team.some(id => K(id).lv > 2), r: 8000 },
+  { k: 'move', t: 'Дальше хакерхаус. Там пять столов', s: '#goal', go: 'team', ok: () => S.stage > 1, r: 0 },
   { t: 'Подай на грант ФСИ: миллион на человека, но долго', s: '#main .fsi .btn', go: 'hack', ok: () => !!S.fsi || S.fsiN > 0 || S.stage > 3, r: 15000 },
-  { t: 'Купи кроссы. Без них в YC не смотрят', s: '#main [data-a=kick]', go: 'yc', ok: () => S.kicks > 0, r: 20000 },
-  { t: 'Сними офис, и откроется Y Combinator', s: '#goal', go: 'team', ok: () => S.stage > 2, r: 0 },
+  { k: 'kick', t: 'Купи кроссы. Без них в YC не смотрят', s: '#main [data-a=kick]', go: 'yc', ok: () => S.kicks > 0, r: 20000 },
+  { k: 'move', t: 'Сними офис, и откроется Y Combinator', s: '#goal', go: 'team', ok: () => S.stage > 2, r: 0 },
   { t: 'Подайся в YC. Откажут красиво', s: '#main [data-a=apply]', go: 'yc', ok: () => S.yc.n > 0, r: 100000 },
-  { t: 'Копи на Москва-Сити: оттуда берут чаще', s: '#goal', go: 'team', ok: () => S.stage > 3, r: 0 },
+  { k: 'move', t: 'Копи на Москва-Сити: оттуда берут чаще', s: '#goal', go: 'team', ok: () => S.stage > 3, r: 0 },
   { t: 'Подавайся, пока не возьмут', s: '#main [data-a=apply]', go: 'yc', ok: () => S.stage > 4, r: 0 }
 ];
-function tip() { const q = QUEST[S.q], e = $('#tip'); if (GM.won) { e.hidden = false; e.innerHTML = e._h = `<button class="done"><b>Готово!</b><em>+${rub(GM.won)}</em></button>`; return; } e.hidden = !q || S.stage > 4; if (q) { const h = `<button data-a="quest"><b>${q.t}</b>${q.r ? `<em>+${rub(q.r)}</em>` : ''}</button>`; if (e._h !== h) e.innerHTML = e._h = h; } }
+function tip() { const q = QUEST[S.q], e = $('#tip'); if (GM.won) { e.hidden = false; e.innerHTML = e._h = `<button class="done"><b>Готово!</b><em>+${rub(GM.won)}</em></button>`; return; } e.hidden = !q || S.stage > 4; if (q) { const h = `<button data-a="quest"><b>${q.t}<small data-gap></small></b>${q.r ? `<em>+${rub(q.r)}</em>` : ''}</button>`; if (e._h !== h) e.innerHTML = e._h = h; } }
+// Сколько стоит то, о чём просит задание. null: цены нет или ещё закрыто
+function qCost(q) { const [k, id] = (q.k || '').split(':'); if (!k) return null; const L = (k === 'rank' || k === 'desk' ? S.team.map(t => quote(k, t)) : [quote(k, id)]).filter(x => x && !x.lock).map(x => x.c); return L.length ? Math.min(...L) : null; }
+const gap = () => { const q = QUEST[S.q], c = q && q.k && q.k !== 'move' ? qCost(q) : null; return c > S.money ? c - S.money : 0; };
+// ---------- палец: показывает, куда жать ----------
+const HAND = ['...KKK.......', '..KWWWK......', '..KWWWK......', '..KWWWK......', '..KWWWKKK....', '..KWWWKWWKKK.', '..KWWWKWWKWWK', 'KKKWWWWWWWWWK', 'KWWKWWWWWWWWK', 'KWWWWWWWWWWWK', '.KWWWWWWWWWWK', '..KWWWWWWWWK.', '...KWWWWWWWK.', '...KRRRRRRRK.', '...KRRRRRRRK.', '...KKKKKKKKK.'];
+const hand = document.createElement('div'); hand.id = 'hand'; hand.hidden = true; { const B = new Buf(13, 16); B.map(HAND, { K: INK, W: '#fff6e6', R: '#e5262d' }); const c = B.canvas(); c.className = 'px'; c.style.width = '39px'; hand.append(c); document.body.append(hand); }
+document.addEventListener('pointerdown', () => { GM.tapT = GM.t; hand.hidden = true; GM.hx = .6; }, true);
+const inMain = e => { const P = $('#main').getBoundingClientRect(), r = e.getBoundingClientRect(), y = r.top + r.height / 2; return y > P.top && y < P.bottom; };
+// Листает сам: палец не мешает и список не дёргает
+for (const k of ['wheel', 'touchmove']) $('#main').addEventListener(k, () => { GM.tapT = GM.t; GM.aimK = S.q + GM.tab; }, { passive: true });
+function aim() {
+  if (GM.pause || W.edit || GM.won || S.stage > 4 || !$('#mini').hidden || !$('#ded').hidden) return null; const q = QUEST[S.q], idle = GM.t - (GM.tapT || 0), at = (tab, s) => GM.tab === tab ? $$(s + '.ok').find(inMain) || $(s + '.ok') || $(s) : $('#nav_' + tab), pad = k => { const p = W.pads.find(p => p.key === k && p.ok && !p.e.hidden); return p && p.e; };
+  if (q && idle > (S.q < 9 ? .9 : 6)) { const c = qCost(q); let e = null; if (q.k === 'move') e = canB('move') && $('#goal'); else if (q.k) e = c !== null && S.money >= c && (pad(q.k.split(':')[1] || q.k) || at(q.go, q.s)); else if (q.s === '#swarm') e = !$('#swarm').hidden && $('#swarm').classList.contains('ok') && $('#swarm'); else if (q.s === '#main .of') e = !S.hack && at('hack', q.s); else if (/apply/.test(q.s)) e = S.yc.cd <= 0 && S.prod.length && S.stage >= YC_OPEN && at('yc', q.s); else if (/fsi/.test(q.s)) e = fsiOpen() && at('hack', q.s); if (e) return e; }
+  // Завис и есть на что потратить: подсказываем
+  if (idle < 12 + S.stage * 4) return null; if (canB('move')) return $('#goal'); const p = W.pads.find(p => p.ok && !p.e.hidden); if (p) return p.e; const b = $$('#main .pr.ok').find(inMain) || $('#main .pr.ok'); if (b && GM.tab !== 'fun') return b; const t = ['team', 'build', 'yc', 'hack'].find(k => k !== GM.tab && anyCan[k]()); return t ? $('#nav_' + t) : null;
+}
+function point() {
+  let e = aim(); const o = GM.aimed, K = S.q + GM.tab;
+  // Цель за краем списка: докручиваем один раз на вкладку и задание, потом зовём на жёлтую подсказку, она докрутит сама
+  if (e && e.closest('#main')) { const P = $('#main').getBoundingClientRect(), r = e.getBoundingClientRect(); if ((r.top < P.top || r.bottom > P.bottom) && GM.aimK !== K) e.scrollIntoView({ block: 'center' }); GM.aimK = K; if (!inMain(e)) { const t = $('#tip'); e = QUEST[S.q] && t.offsetHeight ? t : null; } }
+  if (o && o !== e) o.classList.remove('aim'); if (!e || !e.isConnected) { GM.aimed = null; hand.hidden = true; return; }
+  const r = e.getBoundingClientRect(), x = Math.min(innerWidth - 42, r.left + r.width * (r.width > 200 ? .8 : .56)), y = Math.min(innerHeight - 40, r.top + r.height * .52); GM.aimed = e; e.classList.add('aim'); hand.style.left = Math.round(x) + 'px'; hand.style.top = Math.round(y) + 'px'; hand.hidden = false;
+}
 A.quest = () => { const q = QUEST[S.q]; if (q) { GM.sh = 1; A.tab(q.go); } };
 function quests() { let q = QUEST[S.q], n = 0; while (q && q.ok()) { if (q.r) { gain(q.r); n += q.r; } S.q++; S.qb = S.wins; q = QUEST[S.q]; } if (n) { GM.won = n; sfx.coin(); clearTimeout(GM.wt); GM.wt = setTimeout(() => { GM.won = 0; tip(); }, 1500); } if (GM.lq !== S.q) { GM.lq = S.q; tip(); } }
 
@@ -155,14 +183,16 @@ A.hire = id => { closeModal(); if (!KENT[id] || S.team.includes(id) || !buy('sea
 A.rank = (id, y, b) => { if (!buy('rank', id)) return nope(b); sfx.feat(); boom(id, RANK[K(id).lv] + '!', '#7fffa0'); after(); };
 A.desk = (id, y, b) => { if (!buy('desk', id)) return nope(b); sfx.buy(); W.build(); boom('desk_' + id, DESKN[K(id).desk]); after(); };
 A.item = (id, y, b) => { if (!buy('item', id)) return nope(b); sfx.buy(); W.build(); boom(id, ITEM[id].e); W.shake = .5; after(); };
+A.dept = (x, y, b) => { if (!buy('dept')) return nope(b); sfx.buy(); W.build(); const i = S.dept - 1; toast(`<div><b>${DEPT[i].n} вышел на работу</b><small>${DEPT[i].e}. Ещё трое в дверях</small></div>`, 3.5); later(4.5, () => talk(W.actor('st' + i * 3), freshLine(STAFFT[i]))); after(); };
 A.crab = (x, y, b) => { if (!buy('crab')) return nope(b); sfx.buy(); W.build(); boom('crab' + (S.crabs - 1), 'КЛОД'); later(1, () => W.say('crab' + (S.crabs - 1), pick(CRABT), 2.4)); after(); };
 A.kick = (x, y, b) => { if (!buy('kick')) return nope(b); sfx.buy(); W.build(); boom('sneak', KICKS[S.kicks - 1].n); after(); };
 A.intro = (x, y, b) => { if (!buy('intro')) return nope(b); sfx.buy(); W.say('hero', pick(['Влад, привет ещё раз', 'Алло, Влад?', 'Влад, ты где']), 2.4); after(); };
 A.goal = () => { if (S.stage > 3) return A.tab('yc'); if (!canB('move')) { nope($('#goal')); return A.tab('build'); } const n = S.stage + 1;
-  modal(`<h2>${ST[S.stage].to}</h2><div class="mv">${pic('home:' + S.stage, 72, 60)}<b>→</b>${pic('home:' + n, 72, 60)}</div><ul class="plus"><li>Каждая фича дороже в ${(ST[n].mul / ST[S.stage].mul).toFixed(1).replace('.', ',')} раза</li><li>Столов ${ST[n].desks} вместо ${ST[S.stage].desks}</li><li>В проде ${ST[n].prod} ${plur(ST[n].prod, 'проект', 'проекта', 'проектов')} вместо ${ST[S.stage].prod}</li></ul><p>Кентов и хлам берём с собой.</p><button class="btn y big mid" data-a="move">Переехать, ${rub(ST[S.stage].move)}</button><button class="btn" data-a="close">Пока тут</button>`); };
-A.move = () => { closeModal(); if (!buy('move')) return; guestOut(1); W.build(); W.resize(); mood(); wipe(); W.confetti(); sfx.win(); W.party = 3; GM.tab = 'build'; after(); };
+  modal(`<h2>${ST[S.stage].to}</h2><div class="mv">${pic('home:' + S.stage, 72, 60)}<b>→</b>${pic('home:' + n, 72, 60)}</div><ul class="plus"><li>Каждая фича дороже в ${(ST[n].mul / ST[S.stage].mul).toFixed(1).replace('.', ',')} раза</li><li>Столов ${ST[n].desks} вместо ${ST[S.stage].desks}</li><li>В проде ${ST[n].prod} ${plur(ST[n].prod, 'проект', 'проекта', 'проектов')} вместо ${ST[S.stage].prod}</li>${ST[n].dep ? `<li>${n === 3 ? 'Сразу приходят джуны и продажники, 6 человек' : 'Приходит ещё один отдел'}</li>` : ''}</ul><p>Кентов и хлам берём с собой.</p><button class="btn y big mid" data-a="move">Переехать, ${rub(ST[S.stage].move)}</button><button class="btn" data-a="close">Пока тут</button>`); };
+A.move = () => { closeModal(); if (!buy('move')) return; guestOut(1); W.build(); W.resize(); mood(); wipe(); W.confetti(); sfx.win(); W.party = 3; GM.tab = 'build'; GM.tMove = GM.t; later(6, () => topPush(1)); if (S.dept) toast(`<div><b>Теперь вас ${S.team.length + S.dept * 3}</b><small>${S.stage === 3 ? 'Джуны и продажники уже сидят. Не всех знаешь' : 'Пришёл ' + DEPT[S.dept - 1].n.toLowerCase()}</small></div>`, 5); after(); };
 // Прибавка дохода всплывает рядом со счётчиком
-function bump() { const r = calm(rate), d = r - (GM.rr === undefined ? r : GM.rr); GM.rr = r; if (d < .1) return; const e = $('#bump'); e.textContent = '+' + sh(d) + '\u00a0₽/с'; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); W.hush = W.t + 1.1; }
+$('#bump').addEventListener('animationend', e => { e.target.classList.remove('go', 'ov'); e.target.textContent = ''; });
+function bump() { const r = calm(rate), d = r - (GM.rr === undefined ? r : GM.rr); GM.rr = r; if (d < .1) return; const e = $('#bump'); e.textContent = '+' + sh(d) + '\u00a0₽/с'; e.classList.remove('go', 'ov'); const c = $('#cash'); if (e.scrollWidth > $('#topb').offsetLeft - c.offsetLeft - c.offsetWidth - 8) e.classList.add('ov'); void e.offsetWidth; e.classList.add('go'); W.hush = W.t + 1.1; }
 const after = () => { quests(); draw(); bump(); save(); };
 A.edit = () => { if (W.grab) W.drop(); W.edit = !W.edit; W.says.forEach(s => { s.t = 0; }); $('#app').classList.toggle('edit', W.edit); sfx.tap(); GM.tab = 'build'; draw(); };
 
@@ -171,7 +201,7 @@ const fr = (L, k) => { const u = S.used[k] || (S.used[k] = []); let F = L.filter
 const icOf = n => (IDEA.find(i => i[0] === n) || [0, 'ai'])[1];
 function offers() { if (S.offers.length) return; const n = S.hacks ? 3 : 1; S.offers = Array.from({ length: n }, (_, d) => { const n = fr(IDEA.map(i => i[0]), 'i'); return { d, n, ic: icOf(n), h: DIFF[d].mnm ? 'Make no mistakes' : fr(HACK[Math.min(4, S.stage)], 'h' + S.stage) }; }); }
 A.take = i => { if (!takeHack(+i)) return; sfx.bell(); GM.tw = 0; toast('<b>Дедлайн пошёл</b>', 1.8); after(); W.say('hero', pick(['Краб, работаем', 'Make no mistakes', 'Кто читал условие?']), 2.4); };
-on.win = (h, p, out) => { const t = fr(TWEET, 't'); GM.last = { t: h.n, pot: h.prize, tw: t }; const k = Math.floor(rnd(0, TWWHO.length)), a = TWA[k]; toast(`${pic(a === 'fig' ? 'fig:dove' : 'kent:' + a, 40, 40)}<div><b>Сдали! +${rub(h.prize)}</b><u>${out === p ? 'В прод не влез' : `Прод: +${rub((p.inc - (out ? out.inc : 0)) * prodMul())}/сек`}</u><small>${TWWHO[k][1]}: ${esc(t)}</small></div>`, 6, 'win'); W.confetti(); W.party = 1.6; sfx.win(); offers(); after(); };
+on.win = (h, p, out) => { GM.tWin = GM.t; const t = fr(TWEET, 't'); GM.last = { t: h.n, pot: h.prize, tw: t }; const k = Math.floor(rnd(0, TWWHO.length)), a = TWA[k]; toast(`${pic(a === 'fig' ? 'fig:dove' : 'kent:' + a, 40, 40)}<div><b>Сдали! +${rub(h.prize)}</b><u>${out === p ? 'В прод не влез' : `Прод: +${rub((p.inc - (out ? out.inc : 0)) * prodMul())}/сек`}</u><small>${TWWHO[k][1]}: ${esc(t)}</small></div>`, 6, 'win'); W.confetti(); W.party = 1.6; sfx.win(); offers(); after(); };
 on.ded = h => { draw(); GM.pause = 1; sfx.ded(); const n = h.need - h.done; Ded.show(`${esc(h.n)}: дедлайн прошёл.`, `Не хватило ${n} ${plur(n, 'фичи', 'фич', 'фич')}. Деньги целы.`, () => { GM.pause = 0; GM.tab = 'hack'; offers(); draw(); }, 'К хакатонам'); };
 // ---------- грант ФСИ ----------
 A.fsi = () => { if (!S.fsi && !fsiStart()) return; if (fsiNeed() !== 'who') return draw(); sfx.pop(); const g = S.fsi; modal(`<h2>${g.st ? 'Кто пишет отчёт?' : 'Кто пишет заявку?'}</h2><p>Пока пишет, не кодит.</p><div class="who">${S.team.map(id => `<button class="btn" data-a="fsiw:${id}">${pic('kent:' + id, 40, 42)}<span><b>${KENT[id].n}</b><small>${mmss(FSI[g.st].T / (KENT[id].pen || 1))}${KENT[id].pen ? ', пишет вдвое быстрее' : ''}</small></span><em>−${rub(calm(() => kRate(id)))}/сек</em></button>`).join('')}</div><button class="btn" data-a="close">Потом</button>`); draw(); };
@@ -184,13 +214,13 @@ on.fsi = (k, m, n) => {
   after();
 };
 // ---------- Swarm ----------
-A.swarm = () => { if (S.ban > 0) { if (S.told) return nope($('#swarm')); S.told = 1; S.ban *= .5; W.say('hero', OWNER[0], 3); sfx.pop(); toast('<b>Поддержка поверила.</b> Бан вдвое короче', 2.6); return; } if (!swarm()) return nope($('#swarm')); W.extra = 9; W.build(); W.say('hero', 'START SWARMING', 2.2); sfx.alarm(); W.shake = .8; quests(); live(); };
+A.swarm = () => { if (S.ban > 0) { if (S.told) return nope($('#swarm')); S.told = 1; S.ban *= .5; W.say('hero', OWNER[0], 3); sfx.pop(); toast('<b>Поддержка поверила.</b> Бан вдвое короче', 2.6); return; } if (!swarm()) return nope($('#swarm')); W.extra = 9; W.build(); W.say('hero', 'SWARM IT!', 2.2); sfx.alarm(); shout(); W.shake = .8; quests(); live(); };
 on.swEnd = () => { W.extra = 0; W.build(); sfx.swoosh(); draw(); };
 on.banned = () => { W.extra = 0; S.told = 0; W.build(); W.actors.forEach(a => { if (a.crab) { a.off = 1; a.path = null; a.st = 'idle'; W.untag(a); } }); sfx.cage(); W.shake = 1; GM.toasts = []; GM.tc = null; toast(`<div><b>Клода забанили. ${pick(BANWHY)}</b><small>Пока кодите руками, медленнее</small></div>`, 4.5, 'bad'); draw(); };
 on.unban = () => { W.actors.forEach(a => { a.off = 0; }); W.say('crab0', 'Я всё понял. Нет', 2.4); sfx.bell(); draw(); };
 // ---------- кенты живут ----------
 const AN = { bed: 'sleep', fridge: 'fridge', hookah: 'hookah', bar: 'bar', dj: 'dj' };
-on.rest = (id, f) => { const a = W.actor(id); if (!a || a.act) return; W.send(id, AN[f], { dur: 6.5 }); if (Math.random() < .35) later(2.5, () => { if (!W.says.length) W.say(id, pick(TALK[id]), 2.4, id === 'hero' ? '' : KENT[id].n); }); };
+on.rest = (id, f) => { const a = W.actor(id); if (!a || a.act) return; W.send(id, AN[f], { dur: 6.5 }); };
 on.back = id => { const a = W.actor(id); if (a && a.act) W.release(id); };
 on.feat = (id, m, n, lucky) => { const a = W.actor(id); if (!a) return; a.sum = (a.sum || 0) + m; if (lucky && GM.t - (GM.l12 || 0) > 1.5) { GM.l12 = GM.t; W.floatAt(id, '×12!', '#7fffa0'); sfx.coin(); } if (GM.t - (GM.lf || 0) > .55 && GM.t - (a.lf || 0) > 1.6) { a.lf = GM.lf = GM.t; W.floatAt(id, '+' + sh(a.sum), '#ffd23f'); a.sum = 0; if (Math.random() < .25) sfx.key(); } };
 const RC = ['#fff0d8', '#7fffa0', '#7fd0ff', '#c89aff', '#ffd23f', '#ff7a5a'];
@@ -212,13 +242,13 @@ A.apply = () => { if (S.stage < YC_OPEN || S.stage > 4 || S.yc.cd > 0 || !S.prod
 const yesModal = () => { sfx.win(); W.confetti(); GM.ask = shuf(ASK).slice(0, 3); GM.ai = 0; modal(`<div class="ltr yes"><small>Y Combinator</small><h3>ДА.</h3><p>Собес через минуту. Краба можно взять с собой.</p></div><button class="btn y big mid" data-a="ask">НА СОБЕС</button>`); };
 A.ask = () => { const q = GM.ask[GM.ai]; modal(`<small>Собес, вопрос ${GM.ai + 1} из 3</small><div class="gs">${pic('kent:' + q.id, 84, 92)}<div><h2>${q.q}</h2></div></div><div class="ans">${q.a.map((a, i) => `<button class="btn pickme${i ? '' : ' y'}" data-a="reply:${i}">${a[0]}</button>`).join('')}</div>`); };
 A.reply = i => { const q = GM.ask[GM.ai++]; sfx.pop(); modal(`<div class="gs">${pic('kent:' + q.id, 84, 92)}<div><h2>${q.a[+i][1]}</h2></div></div><button class="btn y big mid" data-a="${GM.ai < 3 ? 'ask' : 'win'}">${GM.ai < 3 ? 'ДАЛЬШЕ' : 'НУ ЧТО ТАМ?'}</button>`); };
-A.win = () => { closeModal(); S.int = 0; S.stage = 5; S.won++; S.hack = null; guestOut(1); GM.tab = 'yc'; W.build(); W.resize(); W.confetti(); W.party = 6; sfx.win(); after(); };
+A.win = () => { closeModal(); S.int = 0; S.stage = 5; crew(); S.won++; later(6, () => topPush(1)); S.hack = null; guestOut(1); GM.tab = 'yc'; W.build(); W.resize(); W.confetti(); W.party = 6; sfx.win(); after(); };
 const winCard = () => { const o = S.yc.n; return { t: 'Свалили из рашки', pot: S.total, tw: `${o} ${plur(o, 'отказ', 'отказа', 'отказов')}, ${S.crabs} ${plur(S.crabs, 'краб', 'краба', 'крабов')} и одна общага`, win: 1 }; };
 const endPanel = () => `<div class="ltr yes"><h3>ВЗЯЛИ. СВАЛИЛИ</h3><p>Отказов ${S.yc.n}, хакатонов ${S.wins}, банов ${S.bans}. За ${Math.max(1, Math.round(S.play / 60))} мин из общаги.</p><small>Всего заработали ${rub(S.total)}</small></div><button class="btn y big mid" data-a="share:win">СКИНУТЬ В ЧАТ</button><button class="btn" data-a="again">Новый забег: доход +${(S.run + 1) * 50}%</button>`;
 A.again = () => modal(`<h2>Назад в общагу?</h2><p>Вещи забрала вахтёрша. ${S.run + (S.stage > 4 ? 1 : 0) ? `Зато доход +${(S.run + (S.stage > 4 ? 1 : 0)) * 50}%.` : 'Всё с нуля.'}</p><button class="btn y big mid" data-a="reset">ГАЗ</button><button class="btn" data-a="close">Не, стой</button>`);
-A.reset = () => { closeModal(); const { rec, run, stage } = S; guestOut(1); const n = fresh(); n.rec = rec; n.run = run + (stage > 4 ? 1 : 0); enter(n); intro(); };
+A.reset = () => { closeModal(); const { rec, run, stage, nick, face, key, pub, del, past, total } = S; guestOut(1); const n = fresh(); Object.assign(n, { nick, face, key, pub, del, past: past + total }); n.rec = rec; n.run = run + (stage > 4 ? 1 : 0); enter(n); intro(); };
 // Подменить весь забег: новый или пришедший из облака
-function enter(n) { W.actors.forEach(a => W.untag(a)); S = n; W.S = S; Object.assign(W, { actors: [], items: [], lastStage: -1, live: 0, extra: n.sw > 0 ? 9 : 0, edit: false }); $('#app').classList.remove('edit'); GM.tab = 'build'; GM.money = 0; GM.lq = S.q; GM.rr = undefined; GM.waits = []; GM.last = null; offers(); W.build(); W.resize(); if (S.ban > 0) W.actors.forEach(a => { if (a.crab) a.off = 1; }); after(); }
+function enter(n) { W.says.forEach(s => s.e.remove()); W.says = []; GM.tWin = GM.tMove = undefined; W.actors.forEach(a => W.untag(a)); S = n; W.S = S; crew(); Object.assign(W, { actors: [], items: [], lastStage: -1, live: 0, extra: n.sw > 0 ? 9 : 0, edit: false }); $('#app').classList.remove('edit'); GM.tab = 'build'; GM.money = 0; GM.lq = S.q; GM.rr = undefined; GM.waits = []; GM.last = null; offers(); W.build(); W.resize(); if (S.ban > 0) W.actors.forEach(a => { if (a.crab) a.off = 1; }); after(); }
 
 // ---------- картинка для чата ----------
 A.share = (as) => {
@@ -232,7 +262,7 @@ A.share = (as) => {
 const WAY = ['Общага', 'Однушка', 'Хакерхаус', 'Офис', 'Сити', 'США'];
 function intro() { modal(`<h2>Построй контору из общаги</h2><div class="way">${WAY.map((n, i) => `<div>${pic('home:' + i, 40, 34)}${n}</div>`).join('')}</div><ul class="how"><li>${pic('kent:vibe', 40, 42)}Кенты кодят сами, каждая фича это деньги</li><li>${pic('desk:2', 40, 42)}Трать на столы, кентов, прокачку и вещи: доход растёт</li><li>${pic('home:4', 40, 42)}Копи на переезд. Из Сити берут в Y Combinator, и вы свалили</li></ul><button class="btn y big mid" data-a="gas">ГАЗ</button><small>Фанатская игра. Не связана с Anthropic, ФСИ и Y Combinator</small>`, 'red'); }
 A.gas = () => { S.seen.intro = 1; closeModal(); sfx.coin(); after(); };
-A.help = () => modal(`<h2>Как играть</h2><ul class="how">${[['desk:1', 'Жёлтое в комнате можно купить. Нажал, и оно стоит'], ['kent:vibe', 'У кентов качай ранг и стол. Зелёным написано, сколько прибавит'], ['nav:hack', 'Хаки: приз сразу, а проект капает в проде всегда'], ['crab', 'Swarm ускоряет всё, но Клода могут забанить'], ['nav:yc', 'Цель: Y Combinator. Кроссы и отказы растят шанс']].map(([p, t]) => `<li>${pic(p, 40, 40)}${t}</li>`).join('')}</ul><button class="btn y big mid" data-a="close">ПОНЯЛ</button><button class="btn" data-a="again">Начать заново</button>`);
+A.help = () => modal(`<h2>Как играть</h2><ul class="how">${[['desk:1', 'Жёлтое в комнате можно купить. Нажал, и оно стоит'], ['kent:vibe', 'У кентов качай ранг и стол. Зелёным написано, сколько прибавит'], ['nav:hack', 'Хаки: приз сразу, а проект капает в проде всегда'], ['crab', 'Swarm ускоряет всё, но Клода могут забанить'], ['nav:yc', 'Цель: Y Combinator. Кроссы и отказы растят шанс'], ['crown', 'Корона наверху: топ вайбкодеров. Там пишут, кого ты обогнал']].map(([p, t]) => `<li>${pic(p, 40, 40)}${t}</li>`).join('')}</ul><button class="btn y big mid" data-a="close">ПОНЯЛ</button><button class="btn" data-a="again">Начать заново</button>`);
 
 // ---------- сообщения ----------
 function toast(html, d = 3, cls = '') { GM.toasts = GM.toasts.filter(t => t.big); GM.toasts.push({ html, d, cls }); if (!GM.tc || GM.tc.cls !== 'win') nextToast(); }
@@ -242,11 +272,23 @@ function nextToast() { const e = $('#toast'), t = GM.tc = GM.toasts.shift(); if 
 const drawSnd = () => { const B = new Buf(14, 13, 1, 1); B.map(['....Y..', '..YYY..', 'YYYYY..', 'YYYYY..', 'YYYYY..', '..YYY..', '....Y..'], { Y: '#ffd23f' }, 1, 2); if (SND.on) { B.rect(8, 4, 1, 3, '#ffd23f'); B.rect(10, 2, 1, 7, '#ffd23f'); } else { for (let i = 0; i < 4; i++) { B.set(8 + i, 4 + i, '#e5262d'); B.set(11 - i, 4 + i, '#e5262d'); } } const c = B.canvas(); c.className = 'px'; c.style.width = c.width * 2 + 'px'; $('#snd').replaceChildren(c); };
 $('#snd').onclick = () => { SND.live = 1; SND.on = !SND.on; try { localStorage.setItem('lsi_snd', SND.on ? '1' : '0'); } catch (e) { } drawSnd(); if (SND.on) sfx.coin(); };
 
+// ---------- болтовня: сами говорят раз в несколько секунд ----------
+const nameOf = a => a.crab || a.id === 'hero' ? '' : a.staff ? a.nm : KENT[a.id].n, talk = (a, t, d = 3) => { if (a && !W.edit) W.say(a.id, t, d, nameOf(a)); };
+// Без повторов, пока не скажут всё
+const heard = new Set(), freshLine = L => { let F = L.filter(x => !heard.has(x)); if (!F.length) { L.forEach(x => heard.delete(x)); F = L; } const x = pick(F); heard.add(x); return x; };
+const OFFT = ['Выпусти', 'Апелляция подана', 'Файл: как_сбежать.md'], own = a => freshLine(a.crab ? a.off ? OFFT : CRABT : a.staff ? STAFFT[a.d] : TALK[a.id]);
+const mood_ = () => { const L = [], r = calm(rate); if (S.ban > 0) L.push('ban', 'ban'); if (S.sw > 0) L.push('swarm', 'swarm', 'swarm'); if (S.hack) L.push(S.hack.t < 14 ? 'hot' : 'hack'); if (GM.tWin !== undefined && GM.t - GM.tWin < 20) L.push('win', 'win'); if (GM.tMove !== undefined && GM.t - GM.tMove < 45) L.push('moved', 'moved'); if (S.fsi && S.fsi.who) L.push('fsi'); if (S.yc.n > 0 && S.stage < 5) L.push('yc'); if (W.phase === 'night') L.push('night'); if (S.money < r * 4) L.push('poor'); else if (S.stage < 4 && S.money > ST[S.stage].move * .7) L.push('rich'); return L; };
+function chatter() {
+  if (W.edit || W.says.length > 1) return; const H = W.actors.filter(a => !a.guest && !a.crab && a.st !== 'away'), C = W.actors.filter(a => a.crab && !a.tmp), M = mood_(), r = Math.random(); if (!H.length) return;
+  if (r < .24 && H.length > 1) { const a = pick(H), b = H.filter(b => b !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0], d = freshLine(DLG); talk(a, d[0], 3.8); later(1.7, () => talk(W.actor(b.id), d[1], 3)); GM.sayT += 1.5; return; }
+  if (r < .54 && M.length) return talk(pick(H), freshLine(CTX[pick(M)])); const a = C.length && Math.random() < .18 ? pick(C) : pick(H); talk(a, own(a));
+}
+
 // ---------- тапы по комнате ----------
 const WO = {
-  actor(a) { if (a.guest) return guestAsk(); sfx.pop(); const p = W.pos(a.id); W.burst(p[0], p[1], ['#ffd23f', '#fff6e6'], 5); W.say(a.id, pick(TALK[a.id]), 2.6, a.id === 'hero' ? '' : KENT[a.id].n); GM.hl = a.id; GM.tab = 'team'; draw(); },
-  crab(c) { sfx.pop(); if (c.off) return W.say(c.id, pick(['Выпусти', 'Апелляция подана', 'Файл: как_сбежать.md']), 2.6); S.pokes = (S.pokes || 0) + 1; if (S.pokes % 4 === 0) { W.say(c.id, 'Хозяин?', 1.4); later(1.5, () => W.say('hero', pick(OWNER), 3)); return; } W.say(c.id, pick(CRABT), 2.6); },
-  item(i) { if (i.key.startsWith('desk_')) { GM.hl = i.key.slice(5); GM.tab = 'team'; sfx.tap(); return draw(); } sfx.tap(); if (i.id === 'letters') W.say(i.key, `Отказов: ${S.yc.n}. ${S.yc.n > 9 ? 'Уже обои' : 'Коллекция'}`, 2.4); else { const l = PROP[i.key] || PROP[i.id]; if (l) W.say(i.key, pick(l), 2.2); } const b = W.bounds(i); W.burst(b.x + b.w / 2, b.y + b.h / 2, ['#fff6e6', '#ffd23f'], 6); if (i.id === 'dj') W.party = Math.max(W.party, 1.4); },
+  actor(a) { if (a.guest) return guestAsk(); sfx.pop(); const p = W.pos(a.id); W.burst(p[0], p[1], ['#ffd23f', '#fff6e6'], 5); talk(a, own(a)); if (a.staff) return; GM.hl = a.id; GM.tab = 'team'; draw(); },
+  crab(c) { sfx.pop(); if (c.off) return W.say(c.id, pick(['Выпусти', 'Апелляция подана', 'Файл: как_сбежать.md']), 2.6); S.pokes = (S.pokes || 0) + 1; if (S.pokes % 4 === 0) { W.say(c.id, 'Хозяин?', 1.4); later(1.5, () => W.say('hero', pick(OWNER), 3)); return; } talk(c, own(c)); },
+  item(i) { if (i.key.startsWith('sd_')) return WO.actor(W.actor('st' + i.key.slice(3))); if (i.key.startsWith('desk_')) { GM.hl = i.key.slice(5); GM.tab = 'team'; sfx.tap(); return draw(); } sfx.tap(); if (i.id === 'letters') W.say(i.key, `Отказов: ${S.yc.n}. ${S.yc.n > 9 ? 'Уже обои' : 'Коллекция'}`, 2.4); else { const l = PROP[i.key] || PROP[i.id]; if (l) W.say(i.key, pick(l), 2.2); } const b = W.bounds(i); W.burst(b.x + b.w / 2, b.y + b.h / 2, ['#fff6e6', '#ffd23f'], 6); if (i.id === 'dj') W.party = Math.max(W.party, 1.4); },
   crabIdle(c) { if (c.off) return; const id = pick(W.desks), i = W.item('desk_' + id); if (!i || (!c.tmp && Math.random() < .3)) { c.t = rnd(1.5, 3); return; } c.rush = S.sw > 0 ? 1 : 0; W.crabJob(c, i.x + i.w * .5 + rnd(-6, 6), i.y + i.d + 4, 'type', c.tmp ? rnd(.4, .9) : rnd(1.2, 2.6)); }
 };
 
@@ -258,7 +300,7 @@ function step(dt) {
   if (GM.tc && (GM.tc.d -= dt) <= 0) nextToast(); if ((GM.nb = (GM.nb || 0) + dt) > 60) { GM.nb = 0; S.noban++; }
   if (GM.g) { GM.g.t -= dt; if (GM.g.t <= 0) guestOut(); } else if (S.wins > 0 && !W.edit && (S.ev -= dt) <= 0) { S.ev = rnd(65, 100); guestIn(); }
   for (const a of W.actors) if ((a.st === 'sit' || a.st === 'job') && Math.random() < dt * (S.sw > 0 ? 1.4 : .3)) W.code(a);
-  if ((GM.sayT -= dt) <= 0) { GM.sayT = rnd(14, 24); const a = pick(W.actors.filter(a => !a.guest && (a.crab || a.act))); if (a && !W.says.length && !W.edit) W.say(a.id, a.crab ? pick(a.off ? ['Выпусти'] : CRABT) : pick(TALK[a.id]), 2.6, a.crab || a.id === 'hero' ? '' : KENT[a.id].n); }
+  if ((GM.sayT -= dt) <= 0) { GM.sayT = rnd(4.5, 7.5); chatter(); } if (S.dept && (GM.wk = (GM.wk === undefined ? 5 : GM.wk) - dt) <= 0) { GM.wk = rnd(8, 14); const i = W.item('cooler'), a = pick(W.actors.filter(a => a.staff && a.st === 'sit')); if (i && !i.use && a && !W.edit) W.send(a, 'cooler', { dur: 5.2 }); }
   const day = S.play % 240, ph = day < 130 ? 'day' : day < 170 ? 'dusk' : 'night'; if (ph !== W.phase) { W.prev = W.phase; W.phase = ph; W.fade = 1; } W.fade = Math.max(0, W.fade - dt * .5); Music.tick();
   if ((GM.qt = (GM.qt || 0) - dt) <= 0) { GM.qt = .5; const n = S.q; quests(); if (S.q !== n) draw(); } if ((saveT -= dt) <= 0) { saveT = 5; save(); } W.update(dt);
 }
@@ -266,9 +308,9 @@ function step(dt) {
 // ---------- старт ----------
 function away(sec) { if (sec < 60) return; const inc = calm(rate) * .5 * Math.min(sec, 3 * 3600); if (inc < 10) return; gain(inc); toast(`<div><b>Пока тебя не было: +${rub(inc)}</b><small>${pick(NIGHT)}</small></div>`, 7); }
 function boot() {
-  S = load(); if (S.col !== undefined) { S.q = 0; while (QUEST[S.q] && QUEST[S.q].ok()) S.q++; S.money += +S.aw || 0; delete S.col; delete S.aw; } if (S.sw > 0) W.extra = 9; W.S = S; try { SND.on = localStorage.getItem('lsi_snd') !== '0'; } catch (e) { } if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S); GM.money = S.money; GM.lq = S.q; GM.rr = calm(rate);
+  S = load(); if (S.col !== undefined) { S.q = 0; while (QUEST[S.q] && QUEST[S.q].ok()) S.q++; S.money += +S.aw || 0; delete S.col; delete S.aw; } if (S.sw > 0) W.extra = 9; W.S = S; crew(); W.maxSay = 2; try { SND.on = localStorage.getItem('lsi_snd') !== '0'; } catch (e) { } if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S); GM.money = S.money; GM.lq = S.q; GM.rr = calm(rate);
   const hh = () => { const wide = innerWidth >= 960; W.hud = wide ? 110 : innerHeight < 480 ? 52 : 100; W.top = W.top0 = wide ? 74 : 52; }; hh(); addEventListener('resize', () => { hh(); W.resize(); W.pads.forEach(p => { p.e._w = p.e._h = 0; }); });
-  offers(); W.init($('#cv'), S, WO); if (S.ban > 0) W.actors.forEach(a => { if (a.crab) a.off = 1; }); drawSnd(); draw(); document.fonts && document.fonts.ready.then(() => W.pads.forEach(p => { p.e._w = p.e._h = 0; }));
+  offers(); W.init($('#cv'), S, WO); if (S.ban > 0) W.actors.forEach(a => { if (a.crab) a.off = 1; }); drawSnd(); { const c = crown(); c.style.width = c.width * 2 + 'px'; $('#topb').append(c); } draw(); document.fonts && document.fonts.ready.then(() => W.pads.forEach(p => { p.e._w = p.e._h = 0; }));
   if (!S.seen.intro) intro(); else { away((Date.now() - S.last) / 1000); if (S.int) yesModal(); }
   requestAnimationFrame(frame); addEventListener('pagehide', save); document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { last = performance.now(); away((Date.now() - S.last) / 1000); } });
 }

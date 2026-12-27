@@ -26,7 +26,7 @@ function tgStart() {
   const re = () => { room(); dispatchEvent(new Event('resize')); }; addEventListener('resize', () => { if (room()) dispatchEvent(new Event('resize')); }); safe(() => w.onEvent('viewportChanged', e => { if (!e || e.isStateStable !== false) re(); })); if (ok('8.0')) for (const e of ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged']) safe(() => w.onEvent(e, re)); re();
   // «Назад» закрывает верхнее окно
   if (ok('6.1') && w.BackButton) {
-    const top = () => !$('#ded').hidden ? null : !$('#mini').hidden ? $('#mini header button') : !$('#modal').hidden ? $('#modal [data-a=close]') || $('#modal [data-a=gas]') : W.edit ? { click: () => A.edit() } : null;
+    const top = () => !$('#ded').hidden ? null : !$('#mini').hidden ? $('#mini header button') : !$('#modal').hidden ? $('#modal [data-a=close]') || $('#modal [data-a=gas]') || $('#modal [data-a=top]') : W.edit ? { click: () => A.edit() } : null;
     const sync = () => safe(() => top() ? w.BackButton.show() : w.BackButton.hide()), edit = A.edit; A.edit = (...a) => { edit(...a); sync(); };
     safe(() => w.BackButton.onClick(() => { const b = top(); if (b) b.click(); })); const m = new MutationObserver(sync); for (const q of ['#modal', '#mini', '#ded']) m.observe($(q), { attributes: true, attributeFilter: ['hidden'], childList: true }); sync();
   }
@@ -63,10 +63,12 @@ function tgPull(n) {
     });
   } catch (e) { again(); }
 }
+// Личность в таблице лидеров одна на аккаунт: берём ту, что уже есть, чтобы человек не двоился
+const tgWho = (to, d) => { if (/^[0-9a-f]{32}$/.test(d.key || '') && d.nick) for (const k of ['key', 'nick', 'face', 'pub']) if (d[k] !== undefined) to[k] = d[k]; return to; };
 function tgTake(d, r, ready) {
-  if (!Tg.r && !Tg.alien && (S.run > d.run || (S.run === d.run && S.t > d.t))) { tgRev(r); return ready(); }   // первая встреча с облаком: больше пройдено здесь
+  if (!Tg.r && !Tg.alien && (S.run > d.run || (S.run === d.run && S.t > d.t))) { tgWho(S, d); save(); Tg.tap = 1; tgRev(r); return ready(); }   // первая встреча с облаком: больше пройдено здесь
   if (!$('#mini').hidden || !$('#ded').hidden) return setTimeout(() => tgTake(d, r, ready), 500);
-  guestOut(1); closeModal(); Tg.alien = 0; enter(load(d)); save(); tgRev(r); Tg.k = S.run + '.' + S.stage + '.' + S.wins + '.' + S.fsiN; Tg.tap = 0; ready();
+  const out = !Tg.alien && S.del && S.key === d.key, mine = Tg.alien || d.key ? {} : { key: S.key, nick: S.nick, face: S.face, pub: S.pub }; guestOut(1); closeModal(); Tg.alien = 0; enter(tgWho(load(d), mine)); if (out) { S.pub = 0; S.del = 1; } save(); tgRev(r); Tg.k = S.run + '.' + S.stage + '.' + S.wins + '.' + S.fsiN; Tg.tap = 0; ready();
   away((Date.now() - d.last) / 1000); if ($('#modal').hidden) { if (S.int) yesModal(); else toast('<b>Сейв приехал из облака</b>', 3); }
 }
 function tgPush(now) {
