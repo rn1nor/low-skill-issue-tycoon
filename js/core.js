@@ -60,7 +60,7 @@ const FSI_ST = 2, FSI_PAY = 1e6, FSI = [{ n: 'Заявка', T: 80, w: 1 }, { n:
 let S;
 const kent0 = () => ({ lv: 0, desk: 0, en: ENER * (.4 + R_() * .6), p: 0, rest: '', rt: 0, buf: 20 });
 const fresh = () => ({ v: VER, t: 0, last: Date.now(), money: 60, total: 0, stage: 0, here: 0, team: ['hero'], k: { hero: kent0() }, items: {}, dept: 0, kicks: 0, crabs: 1, prod: [], hack: null, offers: [], hacks: 0, wins: 0, ded: 0, bans: 0, noban: 0,
-  sw: 0, swcd: 0, swn: 0, ban: 0, boost: 0, yc: { n: 0, cd: 0, last: '' }, int: 0, q: 0, pos: {}, rec: {}, fun: {}, used: {}, run: 0, won: 0, ev: 60, play: 0, seen: {}, cand: [], qb: 0, intro: 0, fsi: null, fsiN: 0, nick: '', face: 'hero', key: '', pub: 0, del: 0, past: 0 });
+  sw: 0, swcd: 0, swn: 0, ban: 0, boost: 0, yc: { n: 0, cd: 0, last: '' }, int: 0, q: 0, pos: {}, rec: {}, fun: {}, used: {}, run: 0, won: 0, ev: 60, play: 0, seen: {}, cand: [], qb: 0, intro: 0, fsi: null, fsiN: 0, nick: '', face: 'hero', key: '', pub: 0, del: 0, out: 0, past: 0 });
 // Сколько отделов положено жилью бесплатно: в офисе два, в Сити три
 const crew = () => { S.dept = Math.min(depMax(), Math.max(S.dept, S.stage > 2 ? S.stage - 1 : 0)); };
 const paper = id => !!S.fsi && S.fsi.who === id;

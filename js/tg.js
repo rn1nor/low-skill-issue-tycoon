@@ -5,6 +5,8 @@ const Tg = { w: null, on: 0, pull: 0, busy: 0, at: 0, hap: 0, r: '', k: '', tap:
 const tgLs = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; };
 const tgRev = r => { Tg.r = r; tgLs('lsi_r', r); };
 Tg.r = tgLs(SAVE) ? tgLs('lsi_r') || '' : ''; document.addEventListener('pointerdown', () => { Tg.tap = 1; }, true);
+// Пока сейв едет из облака, ник не спрашиваем: вдруг он там уже есть. Дольше шести секунд не ждём
+const tgWait = () => (Tg.w || /tgWebAppData/.test(location.hash)) && !Tg.on && performance.now() < 6000;
 // Заставку Телеграма убираем сразу, даже если его скрипт не загрузится
 function tgBoot() {
   try { if (window.TelegramWebviewProxy) window.TelegramWebviewProxy.postEvent('web_app_ready', '""'); } catch (e) { }
@@ -64,11 +66,11 @@ function tgPull(n) {
   } catch (e) { again(); }
 }
 // Личность в таблице лидеров одна на аккаунт: берём ту, что уже есть, чтобы человек не двоился
-const tgWho = (to, d) => { if (/^[0-9a-f]{32}$/.test(d.key || '') && d.nick) for (const k of ['key', 'nick', 'face', 'pub']) if (d[k] !== undefined) to[k] = d[k]; return to; };
+const tgWho = (to, d) => { if (/^[0-9a-f]{32}$/.test(d.key || '') && d.nick) for (const k of ['key', 'nick', 'face', 'pub', 'out']) if (d[k] !== undefined) to[k] = d[k]; return to; };
 function tgTake(d, r, ready) {
-  if (!Tg.r && !Tg.alien && (S.run > d.run || (S.run === d.run && S.t > d.t))) { tgWho(S, d); save(); Tg.tap = 1; tgRev(r); return ready(); }   // первая встреча с облаком: больше пройдено здесь
+  if (!Tg.r && !Tg.alien && (S.run > d.run || (S.run === d.run && S.t > d.t))) { const old = S.pub ? S.key : ''; tgWho(S, d); if (old && old !== S.key) topDrop(old); save(); Tg.tap = 1; tgRev(r); return ready(); }   // первая встреча с облаком: больше пройдено здесь
   if (!$('#mini').hidden || !$('#ded').hidden) return setTimeout(() => tgTake(d, r, ready), 500);
-  const out = !Tg.alien && S.del && S.key === d.key, mine = Tg.alien || d.key ? {} : { key: S.key, nick: S.nick, face: S.face, pub: S.pub }; guestOut(1); closeModal(); Tg.alien = 0; enter(tgWho(load(d), mine)); if (out) { S.pub = 0; S.del = 1; } save(); tgRev(r); Tg.k = S.run + '.' + S.stage + '.' + S.wins + '.' + S.fsiN; Tg.tap = 0; ready();
+  const out = !Tg.alien && S.del && S.key === d.key, mine = Tg.alien || d.key ? {} : { key: S.key, nick: S.nick, face: S.face, pub: S.pub, out: S.out }, old = !Tg.alien && S.pub ? S.key : ''; guestOut(1); closeModal(); Tg.alien = 0; enter(tgWho(load(d), mine)); if (old && old !== S.key) topDrop(old); if (out) { S.pub = 0; S.del = S.out = 1; } save(); tgRev(r); Tg.k = S.run + '.' + S.stage + '.' + S.wins + '.' + S.fsiN; Tg.tap = 0; ready();
   away((Date.now() - d.last) / 1000); if ($('#modal').hidden) { if (S.int) yesModal(); else toast('<b>Сейв приехал из облака</b>', 3); }
 }
 function tgPush(now) {
