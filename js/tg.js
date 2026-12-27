@@ -21,7 +21,9 @@ function tgStart() {
   // цвета под жильё
   const paint = () => { const c = getComputedStyle(html).getPropertyValue('--ink').trim(); if (!/^#[0-9a-f]{6}$/i.test(c)) return; if (ok('6.9')) safe(() => w.setHeaderColor(c)); if (ok('6.1')) safe(() => w.setBackgroundColor(c)); if (ok('7.10')) safe(() => w.setBottomBarColor(c)); };
   paint(); new MutationObserver(paint).observe(html, { attributes: true, attributeFilter: ['data-st'] });
-  const re = () => dispatchEvent(new Event('resize')); safe(() => w.onEvent('viewportChanged', e => { if (!e || e.isStateStable !== false) re(); })); if (ok('8.0')) safe(() => w.onEvent('safeAreaChanged', re)); re();
+  // Место под кнопки Телеграма: во весь экран «назад» и «…» лежат поверх игры. Мак о высоте может не сообщить, тогда берём 50
+  const mac = w.platform === 'macos', room = () => { const n = v => (v && v.top) || 0, t = Math.max(n(w.safeAreaInset) + n(w.contentSafeAreaInset), mac && (w.isFullscreen || innerWidth > 700) ? 50 : 0) + 'px', was = html.style.getPropertyValue('--tt'); html.style.setProperty('--tt', t); return t !== was; };
+  const re = () => { room(); dispatchEvent(new Event('resize')); }; addEventListener('resize', () => { if (room()) dispatchEvent(new Event('resize')); }); safe(() => w.onEvent('viewportChanged', e => { if (!e || e.isStateStable !== false) re(); })); if (ok('8.0')) for (const e of ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged']) safe(() => w.onEvent(e, re)); re();
   // «Назад» закрывает верхнее окно
   if (ok('6.1') && w.BackButton) {
     const top = () => !$('#ded').hidden ? null : !$('#mini').hidden ? $('#mini header button') : !$('#modal').hidden ? $('#modal [data-a=close]') || $('#modal [data-a=gas]') : W.edit ? { click: () => A.edit() } : null;
