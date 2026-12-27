@@ -18,7 +18,10 @@ const HAIR = {
   beanie: [['...AAAAAAAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.', '.AADAAAADAAAA.', 'CCCCCCCCCCCCCC', 'CCCCCCCCCCCCCC', 'H............H'], 0, -2],
   neat: [['....AAAAAAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.', 'AAADAAAAAAAAAA', 'AAAA..AAAAAAAA', 'AA........AAAA', 'A............A'], 0, -1]
 };
+HAIR.clown = [['..AAA....AAA..', '.AADAA..AADAA.', 'AAAAAADDAAAAAA', 'ADAAAAAAAAAADA', 'AAAAA....AAAAA', 'AAA........AAA', 'ADA........ADA', 'AAA........AAA', '.AA........AA.'], 0, -3];
+HAIR.ears = [['..AAA....AAA..', '..APA....APA..', '..APA....APA..', '..APA....APA..', '..APA....APA..', '...AAA..AAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.'], 0, -7];
 const EXTRA = {
+  nose: [['...qq....qq...', '..............', '......rr......', '...q..rr..q...'], 0, 5],
   phones: [['..DDDDDDDDDD..', '.D..........D.', 'D............D', '..............', '..............', '..............', 'DD..........DD', 'DD..........DD', 'DD..........DD'], 0, -1],
   specs: [['.KKKKKKKKKKKK.', '.KwwKK..KKwwK.', '.KwwKK..KKwwK.'], 0, 5], shades: [['KKKKKKKKKKKKKK', '.KKwKKKKKKwKK.', '..KKKK..KKKK..'], 0, 5],
   beard: [['.C..........C.', '.CCCCCCCCCCCC.', '..CCCCMMCCCC..', '...CCCCCCCC...', '....CCCCCC....'], 0, 8], stache: [['..............', '...CCCCCCCC...', '...CC.MM.CC...'], 0, 8],
@@ -32,12 +35,12 @@ const BODY = {
 };
 const LEG = [['..TTTTTT..', '..TT..TT..', '..TT..TT..', '..SS..SS..'], ['..TTTTTT..', '..TTT.TTt.', '.TT....tt.', 'SS.....ss.'], ['..TTTTTT..', '...TTtt...', '...TTt....', '...SSS....'], ['..TTTTTT..', '.tTT.TTT..', '.tt....TT.', '.ss.....SS'], ['..TTTTTT..', '...ttTT...', '....tTT...', '....SSS...']];
 const HOLD = {
-  can: [['.WW', 'DDD', 'DLD', 'DDD', '.WW'], { D: '#2f7de1', W: '#c8d0da', L: '#ffd23f' }], phone: [['KKKK', 'KwwK', 'KwRK', 'KwwK', 'KKKK'], { K: '#1c1118', w: '#7fd0ff', R: '#ff5a7a' }],
+  can: [['.WW', 'LDL', 'LNL', 'LDL', '.WW'], { D: '#3f86d0', W: '#c8d0da', L: '#f2e02c', N: '#1c2a5e' }], phone: [['KKKK', 'KwwK', 'KwRK', 'KwwK', 'KKKK'], { K: '#1c1118', w: '#7fd0ff', R: '#ff5a7a' }],
   pizza: [['KKKKKKKKKKKK', 'WWWWRRRRWWWW', 'WWWWWWWWWWWW'], { K: '#c98a4b', W: '#e0ab6a', R: '#e5262d' }], laptop: [['.SSSSSS.', '.SKKKKS.', '.SKGKKS.', 'SSSSSSSS'], { S: '#c8d0da', K: '#1c2a3a', G: '#5fe08a' }],
   mug: [['WWW.', 'WWWW', 'WWWW', 'WWW.'], { W: '#fff6e6' }], money: [['GGGGG', 'GgLgG', 'GGGGG'], { G: '#3f9a4f', g: '#8fd89a', L: '#e8ffd8' }], paper: [['WWWW', 'WKKW', 'WWWW', 'WKWW'], { W: '#fffaf0', K: '#8a7a6a' }]
 };
-const SK = ['#ffd9b0', '#f4c08e', '#ffe4c8', '#d99a68'];
-const PB = { E: '#1c1118', W: '#ffffff', M: '#a8504a', P: '#ff9f94', S: '#f4f0ea', T: '#2f3a5c', L: '#fff0d8', K: '#1c1118', w: '#cfeaff', D: '#ffd23f', U: '#c8d0dc' };
+const SK = ['#ffd9b0', '#f4c08e', '#ffe4c8', '#d99a68', '#fff6f2'];
+const PB = { E: '#1c1118', W: '#ffffff', M: '#a8504a', P: '#ff9f94', S: '#f4f0ea', T: '#2f3a5c', L: '#fff0d8', K: '#1c1118', w: '#cfeaff', D: '#ffd23f', U: '#c8d0dc', q: '#3f8cff', r: '#ff2f45' };
 const CH = {
   hero: { n: 'Ты', hair: 'messy', A: '#5a3420', C: '#3f2214', body: 'hoodie', H: '#e5262d', x: ['phones'], D: '#ffd23f' },
   vibe: { hair: 'broccoli', A: '#b8763a', C: '#8a5224', D: '#dba05a', body: 'hoodie', H: '#2aa198', L: '#d8fff4', x: ['airpods'] },
@@ -59,6 +62,14 @@ const CH = {
   vc2: { hair: 'neat', A: '#1c1420', D: '#3a3040', skin: 3, body: 'vest', H: '#23283a', W: '#fff0d8', L: '#ff7a1f', x: ['specs'], T: '#3a4a78' },
   vc3: { hair: 'split', A: '#e8c070', D: '#e8c070', body: 'suit', H: '#ff7a1f', L: '#fff6e6', T: '#5a3a28' },
   cop: { hair: 'cap', A: '#25344f', C: '#151f33', D: '#ffd23f', body: 'suit', H: '#3a5078', L: '#25344f', T: '#25344f', S: '#1c1118' },
+  // соседи из 671-й и соперники на чемпионате
+  clown: { hair: 'clown', A: '#3fbf5a', C: '#1f7a3a', D: '#8ff09a', skin: 4, body: 'vest', H: '#7a3ac2', W: '#ffd23f', L: '#ff2f45', x: ['nose'], T: '#ff8a1f', S: '#e5262d' },
+  bunny: { hair: 'ears', A: '#f4f0ea', D: '#ffffff', C: '#c8c0b8', skin: 4, body: 'hoodie', H: '#ff5a8a', L: '#ffd23f', x: ['nose'], T: '#3a4a78' },
+  bari: { hair: 'beanie', A: '#2f7a5a', D: '#5aa884', C: '#1f5a40', body: 'vest', H: '#5a3a22', W: '#fff6e6', L: '#8fd89a', x: ['stache'], T: '#23283a' },
+  toastm: { hair: 'wild', A: '#e07a2a', D: '#ffb05a', skin: 2, body: 'tee', H: '#ffd23f', L: '#8a4a20', x: ['specs'], T: '#5a3a28' },
+  guru: { hair: 'bun', A: '#e8e4dc', D: '#ffffff', C: '#d8d4cc', skin: 1, body: 'robe', H: '#ff9a3d', L: '#ffe27a', x: ['beard'], T: '#d87a20', S: '#8a5224' },
+  black: { hair: 'beanie', A: '#16161e', D: '#2b2b38', C: '#0c0c12', skin: 2, body: 'suit', H: '#16161e', W: '#3a3a48', L: '#16161e', x: ['shades'], T: '#16161e', S: '#0c0c12' },
+  major: { hair: 'slick', A: '#f0d890', D: '#fff6c8', skin: 0, body: 'vest', H: '#ffb0c8', W: '#e8f4ff', L: '#2f7de1', x: ['airpods'], T: '#f0e4d0', S: '#8a5a3a' },
   // сотрудники: по трое на отдел, номер как в DEPT
   st0: { hair: 'messy', A: '#2b2030', C: '#1c1420', skin: 2, body: 'tee', H: '#7fd08a', L: '#1c1118', x: ['specs'], T: '#3a4a78' },
   st1: { hair: 'bowl', A: '#a8642c', D: '#d08a4a', body: 'hoodie', H: '#8a5cc2', L: '#ffd23f', x: ['phones'], T: '#2f3a5c' },

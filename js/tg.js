@@ -74,6 +74,7 @@ function tgTake(d, r, ready) {
   away((Date.now() - d.last) / 1000); if ($('#modal').hidden) { if (S.int) yesModal(); else toast('<b>Сейв приехал из облака</b>', 3); }
 }
 function tgPush(now) {
+  if (S.cheat) return;   // в облаке остаётся честный сейв
   const k = S.run + '.' + S.stage + '.' + S.wins + '.' + S.fsiN; if (!Tg.on || (Tg.busy && Date.now() - Tg.busy < 20000) || !S.seen.intro || !(Tg.tap || k !== Tg.k) || Date.now() - Tg.at < (now === 1 || k !== Tg.k ? 3000 : 30000)) return;
   const C = Tg.w.CloudStorage, mine = Tg.busy = Tg.at = Date.now(), free = () => { if (Tg.busy === mine) Tg.busy = 0; };
   try {

@@ -47,6 +47,11 @@ const FIG = {
   tie: ['....KKKK....', '...FFFFFF...', '...FKFFKF...', '...FFFFFF...', '....FFFF....', '.KKKWRRWKKK.', 'KKKKWRRWKKKK', 'KKKKKRRKKKYK', 'KKKKKRRKKKKK', 'KKKKKKRKKKKK'],
   heart: ['..RR....RR..', '.RRRR..RRRR.', 'RRWRRRRRRRRR', 'RWRRRRKRRRRR', 'RRRRRK.KRRRR', '.RRRK..RRRR.', '..RRRK.RRR..', '...RR.KRR...', '....R..R....', '............'],
   tom: ['.....GG.....', '...GGGGG....', '..RRGRGRRR..', '.RWRRRRRRRR.', '.RWRRRRRRRR.', '.RRRRRRRRRR.', '.RRRRRRRRrR.', '..RRRRRRrR..', '...RRRRRR...', '............'],
+  clown: ['.GG......GG.', 'GGGG.gg.GGGG', 'GGGWWWWWWGGG', 'GGWWWWWWWWGG', '.GWKWWWWKWG.', '..WbWRRWbW..', '..WWWRRWWW..', '..WRWWWWRW..', '..WWRRRRWW..', '...WWWWWW...'],
+  bunny: ['..WW....WW..', '..WPW..WPW..', '..WPW..WPW..', '..WWWWWWWW..', '.WWWWWWWWWW.', '.WWKWWWWKWW.', '.WWbWRRWbWW.', '.WWWWRRWWWW.', '..WWKWWKWW..', '...WWWWWW...'],
+  beer: ['...ssssss...', '..SSSSSSSS..', '..BYBYBYBB..', '..BBBYYBBB..', '..BBYKKYBB..', '..BYKYYKYB..', '..BYKYYKYB..', '..BBYKKYBB..', '..BYBYBYBB..', '..SSSSSSSS..'],
+  toast: ['............', '...nnnnnn...', '..nYYYYYYn..', '..nYnYYnYn..', '.SSSSSSSSSS.', '.SsKssssKsS.', '.SssssssssSR', '.SssKKKKssSR', '.SSSSSSSSSS.', '..KK....KK..'],
+  cup: ['.YYYYYYYYYY.', 'Y.YWYYYYYy.Y', 'Y.YWYYYYYy.Y', '.YYWYCCYYyY.', '...YYCCYyy..', '....YYYYy...', '.....YYy....', '.....YYy....', '...KKKKKK...', '...KyyyyK...'],
   crab: ['............', '.CCCCCCCCCC.', '.CCKCCCCKCC.', '.CCKCCCCKCC.', 'CCCCCCCCCCCC', 'CCCCCCCCCCCC', '.CCCCCCCCCC.', '..C.C..C.C..', '..C.C..C.C..', '............'],
 };
 const ZIC = {
