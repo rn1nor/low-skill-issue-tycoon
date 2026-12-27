@@ -154,7 +154,7 @@ const cupPlace = () => cupAll().findIndex(x => x.id === 'me') + 1, cupCut = () =
 const cupAdC = i => nice(S.ch.pay * CUP_AD[i].c * cupP('adc')), cupAdU = i => cupU(CUP_AD[i].u * (cupW().ad || 1) * cupP('ad')), cupHkU = d => cupU(CUP_HK[d] * (cupW().hk || 1) * cupP('hk'));
 const cupAdd = u => { S.ch.v = Math.max(0, S.ch.v + u); };
 function cupNew(my, nm) { if (S.stage !== 5 || S.ch) return false; const r = {}; Object.keys(CUP_R).forEach((id, i) => { r[id] = Math.round(300 + i * 90 + R_() * 80); }); S.ch = { my, nm, v: 2, w: 0, on: 0, t: 0, sp: 1, pay: 0, ads: [0, 0, 0], ev: [], pk: [], off: [], out: [], r, back: null, tr: 0, pi: 0, cup: 0, dorm: 0 }; S.ch.sp = CUP_SP * Math.pow(Math.max(1, calm(teamSp) / CUP_SP), .7); return true; }
-function cupGo() { const c = S.ch; if (!c || c.on || c.cup || c.off.length) return false; const T = cupW().T; Object.assign(c, { on: 1, t: T, pay: calm(rate), ads: [0, 0, 0], ev: [T * .68, T * .34], pi: 0, back: { v: c.v, r: { ...c.r } } }); return true; }
+function cupGo() { const c = S.ch; if (!c || c.on || c.cup || c.off.length) return false; const T = cupW().T; Object.assign(c, { on: 1, t: T, pay: calm(rate), ads: [0, 0, 0], ev: [T * .68, T * .34], pi: 0, back: { v: c.v, r: { ...c.r } } }); if (cupSafe() && S.ban > 0) { S.ban = 0; on.unban(); } if (cupW().sw) S.swcd = 0; return true; }
 function cupAd(i) { const c = S.ch; if (!cupOn() || c.ads[i] || S.money < cupAdC(i)) return 0; S.money -= cupAdC(i); c.ads[i] = 1; const u = cupAdU(i); cupAdd(u); return u; }
 function cupHack(h) { if (!cupOn()) return; const u = cupHkU(h.d); cupAdd(u); h.u = u; }
 function cupTick(dt) {
