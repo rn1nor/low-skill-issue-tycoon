@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Low Skill Issue Tycoon</title>
+<meta name="description" content="Пиксельный тайкун про хакатоны: из общаги в Y Combinator.">
+<meta property="og:title" content="Low Skill Issue Tycoon">
+<meta property="og:description" content="Пиксельный тайкун про хакатоны: из общаги в Y Combinator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1118">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="fonts" content="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=Pixelify+Sans:wght@700&family=Tiny5&family=Jersey+15&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="scene" aria-label="Комната">
+    <canvas id="cv" class="px"></canvas>
+    <div id="layer"></div>
+    <div id="hud">
+      <div class="row">
+        <button id="cash" data-a="tab:team" aria-label="Деньги и доход"><b id="money">0 ₽</b><span id="rate"></span></button>
+        <span id="bump"></span>
+        <button id="help" data-a="help" aria-label="Как играть">?</button>
+        <button id="snd" aria-label="Звук"></button>
+      </div>
+      <button id="hack" data-a="tab:hack"></button>
+      <div id="toast" aria-live="polite"></div>
+    </div>
+    <button id="swarm" data-a="swarm" hidden></button>
+  </section>
+  <button id="goal" data-a="goal"></button>
+  <section id="panel"><div id="tip"></div><div id="main"></div></section>
+  <nav id="nav" aria-label="Разделы"></nav>
+</main>
+<div id="modal" class="ov" hidden></div>
+<div id="mini" class="ov" hidden></div>
+<div id="ded" hidden></div>
+<script src="js/pix.js"></script>
+<script src="js/people.js"></script>
+<script src="js/things.js"></script>
+<script src="js/text.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/acts.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/ded.js"></script>
+<script src="js/tg.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

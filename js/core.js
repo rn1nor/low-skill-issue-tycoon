@@ -1,0 +1,141 @@
+// Экономика тайкуна. Только числа и правила, без картинок: этот же файл гоняется в проверке без браузера.
+'use strict';
+const SAVE = 'lsi_v4', VER = 4;
+const R_ = Math.random, pk = a => a[Math.floor(R_() * a.length)];
+// ---------- жильё: сколько столов, во сколько раз дороже фичи, сколько проектов держит прод, потолок ранга и стола ----------
+const ST = [
+  { n: 'Общага', to: 'Однушка в Бирюлёво', desks: 3, mul: 1, prod: 2, lv: 2, dl: 1, move: 8000 },
+  { n: 'Однушка', to: 'Хакерхаус с кентами', desks: 4, mul: 1.5, prod: 3, lv: 3, dl: 2, move: 120e3 },
+  { n: 'Хакерхаус', to: 'Офис на Савёловской', desks: 5, mul: 2.2, prod: 4, lv: 4, dl: 3, move: 1.6e6 },
+  { n: 'Офис', to: 'Башня в Москва-Сити', desks: 7, mul: 3.2, prod: 5, lv: 5, dl: 4, move: 20e6 },
+  { n: 'Сити', to: 'Y Combinator', desks: 8, mul: 4.5, prod: 6, lv: 5, dl: 4, move: 0 },
+  { n: 'Калифорния', to: '', desks: 8, mul: 25, prod: 8, lv: 5, dl: 4, move: 0 }
+];
+const RANK = ['Вкатун', 'Джун', 'Мидл', 'Синьор', 'Тимлид', 'Легенда'], RMUL = [1, 2, 4, 8, 16, 32], RANKC = [120, 1600, 22e3, 260e3, 3e6];
+const DESKN = ['Ноут с рынка', 'Ноут без крошек', 'Ноут и монитор', 'Три монитора', 'ЦУП'], DSPD = [1, 1.35, 1.8, 2.4, 3.2], DESKUP = [350, 6500, 60e3, 700e3];
+const SEAT = [0, 50, 800, 12e3, 90e3, 500e3, 1.8e6, 8e6], CRABC = [1500, 12e3, 90e3, 900e3, 6e6], CRABK = .1;
+const PAY = 10, CYC = 3, ENER = 45, REST = 9, BUFF = 25, BUFK = 2; // раз в 45 секунд кент отходит к вещи и возвращается заряженным
+// ---------- кенты: чем каждый полезен и где любит отдыхать ----------
+const KENT = {
+  hero: { n: 'Ты', t: 'Кодит за идею', fav: 'fridge' },
+  vibe: { n: 'Брокколи', t: 'Скорость +30%', sp: 1.3, fav: 'fridge' },
+  gym: { n: 'Жим', t: 'Не отдыхает вообще', sp: 1.6, nr: 1, fav: 'bar' },
+  smoke: { n: 'Дым', t: 'После кальяна ×2', bf: 2.4, fav: 'hookah' },
+  norm: { n: 'Накама', t: 'Все кодят +10%', all: .1, fav: 'bed' },
+  alt: { n: 'Альта', f: 1, t: 'Прод +50%', prod: .5, fav: 'dj' },
+  drill: { n: 'Шайба', t: 'Призы на хаках +20%', prize: .2, fav: 'bar' },
+  olymp: { n: 'Всерос', t: 'Медленно, но дорого', pay: 2, sp: .7, pen: 2, fav: 'bed' },
+  crypto: { n: 'Крипта', t: 'Бывает фича ×12', luck: .05, fav: 'hookah' }
+};
+// ---------- вещи: у каждой один понятный плюс. rest: сколько человек тут заряжается ----------
+const ITEM = {
+  scarf: { n: 'Шарф Рейнджерс', s: 'Шарф', e: 'Все кодят +10%', c: 130, st: 0, sp: .1 },
+  fridge: { n: 'Холодильник с «Атомной прачечной»', s: 'Холодильник', e: 'Все кодят +15%', c: 300, st: 0, rest: 1, sp: .15 },
+  cans: { n: 'Стена банок', s: 'Банки', e: 'Фичи дороже +20%', c: 1900, st: 0, pay: .2 },
+  hookah: { n: 'Кальян', s: 'Кальян', e: 'Все кодят +20%', c: 4200, st: 0, rest: 2, sp: .2 },
+  flag: { n: 'Флаг Индонезии', s: 'Флаг', e: 'Прод +50%', c: 14e3, st: 1, prod: .5 },
+  bar: { n: 'Турник', s: 'Турник', e: 'Все кодят +15%', c: 26e3, st: 1, rest: 1, sp: .15 },
+  ban: { n: 'Табличка без бана', s: 'Табличка', e: 'Swarm банят вдвое реже', c: 40e3, st: 1, ban: .5 },
+  neon: { n: 'Неон', s: 'Неон', e: 'Призы на хаках +50%', c: 110e3, st: 2, prize: .5 },
+  funko: { n: 'Фанко-попы', s: 'Фанко', e: 'Фичи дороже +20%', c: 36e3, st: 1, pay: .2 },
+  dj: { n: 'Диджей-пульт', s: 'Пульт', e: 'Swarm 30 сек вместо 20', c: 900e3, st: 3, rest: 1, sp: .1, sw: 10 },
+  atomic: { n: 'Своя пивоварня', s: 'Пивоварня', e: 'Варит «Прачечную». Доход ×2', c: 14e6, st: 3, mul: 2 }
+};
+const KICKC = [97000, 99500, 100000, 109000, 118000, 143000], KICK_ST = 2;       // порядок как в KICKS
+const YC_ST = [0, 0, 0, .02, 1, 100], YC_NO = [0, 0, 0, .01, .2, 0], YC_IN = 5, INTROC = 12e6, YC_KICK = .25, YC_CD = 40, YC_OPEN = 3;
+const SW = { t: 20, cd: 70, k: 2.5, ban: .3, jail: 45, hand: .6 };
+// ---------- хакатоны: d доля от того, что команда успевает ----------
+const DIFF = [
+  { id: 0, n: 'успеете', d: .5, T: 60, pr: .4, inc: .04 }, { id: 1, n: 'впритык', d: .97, T: 80, pr: .9, inc: .08 }, { id: 2, n: 'только со Swarm', d: 1.2, T: 75, pr: 2, inc: .15, mnm: 1 }
+];
+// ---------- грант ФСИ: миллион на человека, но пять шагов бумаг. w: пишет кент (и не кодит), иначе просто ждёшь фонд ----------
+const FSI_ST = 2, FSI_PAY = 1e6, FSI = [{ n: 'Заявка', T: 80, w: 1 }, { n: 'Экспертиза', T: 60 }, { n: 'Договор', T: 45 }, { n: 'Отчёт', T: 90, w: 1 }, { n: 'Казначейство', T: 45 }], FSI_BACK = 35;
+let S;
+const kent0 = () => ({ lv: 0, desk: 0, en: ENER * (.4 + R_() * .6), p: 0, rest: '', rt: 0, buf: 20 });
+const fresh = () => ({ v: VER, t: 0, last: Date.now(), money: 60, total: 0, stage: 0, here: 0, team: ['hero'], k: { hero: kent0() }, items: {}, kicks: 0, crabs: 1, prod: [], hack: null, offers: [], hacks: 0, wins: 0, ded: 0, bans: 0, noban: 0,
+  sw: 0, swcd: 0, swn: 0, ban: 0, boost: 0, yc: { n: 0, cd: 0, last: '' }, int: 0, q: 0, pos: {}, rec: {}, fun: {}, used: {}, run: 0, won: 0, ev: 60, play: 0, seen: {}, cand: [], qb: 0, intro: 0, fsi: null, fsiN: 0 });
+const paper = id => !!S.fsi && S.fsi.who === id;
+const team = () => S.team, K = id => S.k[id], has = id => !!S.items[id];
+const sum = (f, z = 0) => { for (const id in S.items) z += ITEM[id][f] || 0; return z; };
+const trait = f => S.team.reduce((a, id) => a + (KENT[id][f] || 0), 0);
+// ---------- скорость и деньги ----------
+const crabsOn = () => S.ban > 0 ? 0 : S.crabs - 1;
+const speed = () => (1 + sum('sp')) * (1 + trait('all')) * (1 + crabsOn() * CRABK) * (S.sw > 0 ? SW.k : S.ban > 0 ? SW.hand : 1);
+const mult = () => ST[S.stage].mul * (1 + sum('pay')) * (has('atomic') ? 2 : 1) * (1 + S.kicks * .05) * (1 + S.run * .5) * (S.boost > 0 ? 2 : 1);
+const kSpeed = id => (KENT[id].sp || 1) * DSPD[K(id).desk] / CYC;                       // фич в секунду без общих множителей
+const kPay = id => PAY * RMUL[K(id).lv] * (KENT[id].pay || 1) * (1 + (KENT[id].luck || 0) * 11);
+const uptime = id => KENT[id].nr ? 1 : (ENER + Math.min(ENER, BUFF * (KENT[id].bf || 1)) * (BUFK - 1)) / (ENER + REST);
+const kRate = id => paper(id) ? 0 : kSpeed(id) * kPay(id) * speed() * mult() * uptime(id);
+const prodMul = () => (1 + sum('prod')) * (1 + trait('prod')) * (has('atomic') ? 2 : 1) * (1 + S.run * .5);
+const prodRate = () => S.prod.reduce((a, p) => a + p.inc, 0) * prodMul() * (S.boost > 0 ? 2 : 1);
+// Сколько новый проект прибавит на деле: если прод полон, он вытесняет самый слабый
+const prodGain = inc => { const full = S.prod.length >= ST[S.stage].prod, low = full ? Math.min(...S.prod.map(p => p.inc)) : 0; return Math.max(0, inc - low) * prodMul(); };
+const workRate = () => S.team.reduce((a, id) => a + kRate(id), 0), rate = () => workRate() + prodRate();
+// Доход без временного: роя, буста и бана
+const calm = f => { const a = S.sw, b = S.boost, c = S.ban, g = S.fsi; S.sw = S.boost = S.ban = 0; S.fsi = null; const v = f(); S.sw = a; S.boost = b; S.ban = c; S.fsi = g; return v; };
+const featRate = () => { const L = S.team.filter(id => !paper(id)); return calm(() => L.reduce((a, id) => a + kSpeed(id) * uptime(id), 0) * speed()); };
+const ycChance = () => Math.min(90, YC_ST[S.stage] * (1 + S.kicks * YC_KICK) + S.yc.n * YC_NO[S.stage] + S.intro * YC_IN);
+// ---------- события наружу: интерфейс подставит свои обработчики ----------
+const on = { feat() { }, rest() { }, back() { }, win() { }, ded() { }, banned() { }, swEnd() { }, unban() { }, fsi() { } };
+const gain = x => { S.money += x; S.total += x; };
+// ---------- отдых ----------
+const FAC = ['bed', 'fridge', 'hookah', 'bar', 'dj'];
+const cap_ = f => f === 'bed' ? 1 : has(f) ? ITEM[f].rest : 0, taken = f => S.team.filter(id => K(id).rest === f).length;
+// Место занято: никакого штрафа, просто работает дальше и попробует чуть позже
+function goRest(id) {
+  const k = K(id), t = KENT[id]; if (t.nr) { k.en = 1e9; return; } const L = [t.fav, ...FAC.filter(f => f !== t.fav)], f = L.find(f => cap_(f) > taken(f));
+  if (!f) { k.en = 6; return; } k.rest = f; k.rt = REST; on.rest(id, f);
+}
+function endRest(id) { const k = K(id); k.en = ENER * (.85 + R_() * .3); k.buf = BUFF * (KENT[id].bf || 1); k.rest = ''; k.rt = 0; on.back(id); }
+// ---------- шаг ----------
+function tick(dt) {
+  S.t += dt; S.play += dt; const sp = speed(), mu = mult();
+  for (const id of S.team) {
+    if (paper(id)) { if (K(id).rest) endRest(id); continue; } const k = K(id), t = KENT[id]; if (k.rest) { if ((k.rt -= dt) <= 0) endRest(id); continue; }
+    k.p += dt * sp * kSpeed(id) * (k.buf > 0 ? BUFK : 1); k.buf = Math.max(0, k.buf - dt); let n = Math.floor(k.p); k.p -= n;
+    if (n) { let m = PAY * RMUL[k.lv] * (t.pay || 1) * mu * n, lucky = 0; if (t.luck && R_() < t.luck * n) { m *= 12; lucky = 1; } gain(m); on.feat(id, m, n, lucky); if (S.hack) S.hack.done += n; }
+    if (!(S.sw > 0)) k.en -= dt; if (k.en <= 0) goRest(id);
+  }
+  gain(prodRate() * dt);
+  if (S.sw > 0 && (S.sw -= dt) <= 0) { S.sw = 0; S.swcd = SW.cd; S.swn++; if (S.swn > 1 && R_() < SW.ban * (has('ban') ? .5 : 1)) { S.ban = SW.jail; S.bans++; S.noban = 0; on.banned(); } else on.swEnd(); } else if (S.swcd > 0 && !(S.ban > 0)) S.swcd = Math.max(0, S.swcd - dt);
+  if (S.ban > 0 && (S.ban -= dt) <= 0) { S.ban = 0; on.unban(); }
+  S.boost = Math.max(0, S.boost - dt); S.yc.cd = Math.max(0, S.yc.cd - dt);
+  fsiTick(dt); const h = S.hack; if (h) { h.t -= dt; if (h.done >= h.need) winHack(); else if (h.t <= 0) { S.hack = null; S.ded++; on.ded(h); } }
+}
+// ---------- ФСИ ----------
+const fsiOpen = () => S.stage >= FSI_ST && S.stage < 5 && !S.fsiN && !S.fsi;
+const fsiNeed = () => { const g = S.fsi; return !g ? '' : g.ask != null ? 'ask' : FSI[g.st].w && !g.who ? 'who' : ''; };   // фонд ждёт тебя
+const fsiStart = () => { if (!fsiOpen()) return false; S.fsi = { st: 0, t: 0, T: FSI[0].T, who: '', ask: null, back: 0 }; return true; };
+function fsiWho(id) { const g = S.fsi; if (fsiNeed() !== 'who' || !K(id)) return false; g.who = id; g.T = FSI[g.st].T / (KENT[id].pen || 1); return true; }
+function fsiNext() { const g = S.fsi; g.st++; g.t = 0; g.who = ''; g.ask = null; if (g.st < FSI.length) { g.T = FSI[g.st].T; on.fsi(g.st); return; } const n = S.team.length, m = FSI_PAY * n; S.fsi = null; S.fsiN = n; gain(m); on.fsi('pay', m, n); }
+function fsiAnswer(ok) { const g = S.fsi; if (!g || g.ask == null) return; if (ok) return fsiNext(); g.ask = null; g.back = 1; g.t = 0; g.T = FSI_BACK; }
+function fsiTick(dt) { const g = S.fsi; if (!g || fsiNeed()) return; if ((g.t += dt) < g.T) return; if (g.st === 1 && !g.back) { g.ask = Math.floor(R_() * 1e6); on.fsi('ask'); } else fsiNext(); }
+// ---------- хакатоны ----------
+const nice = n => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1)); return Math.round(n / p) * p; };
+const terms = o => { const D = DIFF[o.d], f = featRate(), r = calm(workRate) + calm(prodRate) * .5, z = S.hacks ? D : { ...D, d: .4, T: 45 }; return { need: Math.max(6, Math.round(f * z.T * z.d)), T: z.T, prize: nice(Math.max(60, r * D.T * D.pr * (1 + sum('prize')) * (1 + trait('prize')))), inc: Math.max(.6, calm(workRate) / (has('atomic') ? 2 : 1) / (1 + S.run * .5) * D.inc) }; };
+function takeHack(i) { const o = S.offers[i]; if (!o || S.hack) return false; const t = terms(o); S.hack = { ...o, ...t, t: t.T, done: 0 }; S.offers = []; S.hacks++; return true; }
+function winHack() {
+  const h = S.hack; S.hack = null; S.wins++; gain(h.prize); const p = { n: h.n, ic: h.ic, inc: h.inc, by: h.h }; S.prod.push(p); S.prod.sort((a, b) => b.inc - a.inc); const out = S.prod.length > ST[S.stage].prod ? S.prod.pop() : null; on.win(h, p, out);
+}
+// ---------- покупки: одна функция, чтобы цена и условие жили в одном месте ----------
+const BUY = {
+  seat: () => S.team.length < ST[S.stage].desks ? { c: SEAT[S.team.length] } : null,
+  rank: id => { const l = K(id).lv; return l < 5 ? { c: RANKC[l], lock: l >= ST[S.stage].lv } : null; },
+  desk: id => { const l = K(id).desk; return l < 4 ? { c: DESKUP[l], lock: l >= ST[S.stage].dl } : null; },
+  item: id => S.items[id] ? null : { c: ITEM[id].c, lock: ITEM[id].st > S.stage },
+  crab: () => S.crabs <= CRABC.length ? { c: CRABC[S.crabs - 1] } : null,
+  kick: () => S.kicks < 6 ? { c: KICKC[S.kicks], lock: S.stage < KICK_ST } : null,
+  intro: () => S.stage === 4 && S.intro < 12 ? { c: nice(INTROC * Math.pow(1.6, S.intro)) } : null,
+  move: () => S.stage < 4 ? { c: ST[S.stage].move } : null
+};
+const quote = (k, id) => BUY[k](id), canB = (k, id) => { const q = quote(k, id); return !!q && !q.lock && S.money >= q.c; };
+function buy(k, id) {
+  if (!canB(k, id)) return false; S.money -= quote(k, id).c;
+  if (k === 'seat') { S.team.push(id); S.k[id] = kentNew(); } else if (k === 'rank') K(id).lv++; else if (k === 'desk') K(id).desk++; else if (k === 'item') S.items[id] = 1; else if (k === 'crab') S.crabs++; else if (k === 'kick') S.kicks++; else if (k === 'intro') S.intro++; else if (k === 'move') S.stage++;
+  return true;
+}
+// Новые кенты приходят уже не с нуля: в офис Вкатунов не берут
+function kentNew() { return { ...kent0(), lv: Math.min(S.stage, 4), desk: Math.min(3, Math.max(0, S.stage - 1)) }; }
+// На сколько вырастет доход от покупки: считаю на копии
+function plus(k, id) { const m = S, a = calm(rate); S = { ...m, money: 1e18, team: [...m.team], items: { ...m.items }, k: Object.fromEntries(m.team.map(t => [t, { ...m.k[t] }])) }; const ok = buy(k, id), b = ok ? calm(rate) : a; S = m; return Math.max(0, b - a); }
+const swarm = () => { if (S.sw > 0 || S.swcd > 0 || S.ban > 0) return false; S.sw = SW.t + sum('sw'); return true; };

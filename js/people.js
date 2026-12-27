@@ -1,0 +1,101 @@
+// Люди и крабик. Каждый человек собран из слоёв: лицо, причёска, одежда, ноги, то, что в руках.
+'use strict';
+const FACE = ['..............', '...BBBBBBBB...', '..BBBBBBBBBB..', '.BBBBBBBBBBBB.', '.BBBBBBBBBBBB.', '.BBBBBBBBBBBB.', 'BBBWEBBBBWEBBB', 'BBBEEBBBBEEBBB', '.BPBBBBBBBBPB.', '.BBBBBMMBBBBB.', '..BBBBBBBBBB..'];
+// [строки, сдвиг x, сдвиг y]. A основной цвет волос, C тёмный, D акцент
+const HAIR = {
+  messy: [['....AA..AA.A..', '..AAAAAAAAAAA.', '.AAAAAAAAAAAA.', 'AAAAAACAAAAAAA', 'AAACAAAAACAAAA', 'AAAA.AAA.AAAAA', 'AA....A...A.AA', 'A............A'], 0, -1],
+  broccoli: [['...AAA.AAAA...', '..ADAAADAAAA..', '.AAAACAAACADA.', 'AADAAAAADAAAAA', 'AACAADAACAAACA', 'AAAAACAAAADAAA', '.ACAAAACAAACA.', '..AA.AA.AA.A..'], 0, -3],
+  buzz: [['...CCCCCCCC...', '..CCCCCCCCCC..', '.CCCCCCCCCCCC.', '.CCCBBBBBBCCC.', '.C..........C.'], 0, 0],
+  cap: [['...AAAAAAAA...', '..AAAADDAAAA..', '.AAAADDDDAAAA.', '.AAAAADDAAAAA.', 'CCCCCCCCCCCCCC', '.CCCCCCCCCCCC.', 'HH..........HH'], 0, -1],
+  bald: [['..............', '..............', '....WW........', 'C............C', 'CC..........CC', 'CC..........CC'], 0, 0],
+  split: [['....AAADDD....', '..AAAAADDDDD..', '.AAAAAADDDDDD.', 'AAAAAAADDDDDDD', 'AAAAAAADDDDDDD', 'AAAAAAADDDDDDD', 'AAA.A....D.DDD', 'AA..........DD', 'AA..........DD', 'AA..........DD', 'AA..........DD', 'AA..........DD', 'AA..........DD', '.A..........D.'], 0, -1],
+  bowl: [['...AAAAAAAA...', '..AAAAAAAAAA..', '.AAAADDAAAAAA.', 'AAAAAAAAAAAAAA', 'AAAAAAAAAAAAAA', 'AAAAAAAAAAAAAA', 'A............A'], 0, -1],
+  bun: [['.....AAAA.....', '....AADAAA....', '.....AAAA.....', '...AAAAAAAA...', '..AADAAADAAA..', '.AAAAAAAAAAAA.', '.AA........AA.', 'A............A'], 0, -4],
+  curls: [['...AA.AA.AA...', '..AADAADAADA..', '.ADAAAAAAAADA.', 'AAAADAADAADAAA', 'ADAAAAAAAAAADA', 'AAA.AA..AA.AAA', 'AAD........DAA', 'AAA........AAA', '.A..........A.'], 0, -2],
+  slick: [['....AAAAAAA...', '..AAAAAAAAAAA.', '.AADAADAADAAA.', 'AAAAAAAAAAAAAA', 'AAAAA......AAA', 'A............A'], 0, -1],
+  greasy: [['...AAAAAAAA...', '..AAAAAAAAAA..', '.AAAAACCAAAAA.', 'AAAAAC..CAAAAA', 'AAAA......AAAA', 'AAA........AAA', 'AA..........AA', 'AA..........AA', '.A..........A.'], 0, -1],
+  wild: [['.A..A.AA..A.A.', '.AAAAAAAAAAAA.', 'AADAAAAADAAAAA', 'AAAAAADAAAAADA', 'ADAAAAAAAAAAAA', 'AAAA.ADA.AAAAA', 'AA....A....AAA', 'DA..........AA', 'AA..........AD', 'AA..........AA', '.A..........A.'], 0, -2],
+  beanie: [['...AAAAAAAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.', '.AADAAAADAAAA.', 'CCCCCCCCCCCCCC', 'CCCCCCCCCCCCCC', 'H............H'], 0, -2],
+  neat: [['....AAAAAAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.', 'AAADAAAAAAAAAA', 'AAAA..AAAAAAAA', 'AA........AAAA', 'A............A'], 0, -1]
+};
+const EXTRA = {
+  phones: [['..DDDDDDDDDD..', '.D..........D.', 'D............D', '..............', '..............', '..............', 'DD..........DD', 'DD..........DD', 'DD..........DD'], 0, -1],
+  specs: [['.KKKKKKKKKKKK.', '.KwwKK..KKwwK.', '.KwwKK..KKwwK.'], 0, 5], shades: [['KKKKKKKKKKKKKK', '.KKwKKKKKKwKK.', '..KKKK..KKKK..'], 0, 5],
+  beard: [['.C..........C.', '.CCCCCCCCCCCC.', '..CCCCMMCCCC..', '...CCCCCCCC...', '....CCCCCC....'], 0, 8], stache: [['..............', '...CCCCCCCC...', '...CC.MM.CC...'], 0, 8],
+  lashes: [['.KK......KK...', '..KK....KK....'], 0, 5], choker: [['....KKKKKK....'], 0, 11], airpods: [['W............W', 'W............W'], 0, 8]
+};
+const BODY = {
+  hoodie: ['..HHHHHH..', '.HHHLLHHH.', 'HHHLHHLHHH', 'HhHHHHHHhH', 'HhHHHHHHhH', 'BhHhhhhHhB'], tee: ['..HHBBHH..', '.HHHHHHHH.', 'HHHHLLHHHH', 'BHHLLLLHHB', 'BHHHLLHHHB', 'B.HhhhhH.B'],
+  tank: ['.BBHBBHBB.', 'BBBHHHHBBB', 'BBHHLLHHBB', 'BbHHHHHHbB', 'Bb.HHHH.bB', 'B..hhhh..B'], suit: ['..HHWWHH..', '.HHHLLHHH.', 'HHHWLLWHHH', 'HhHHLLHHhH', 'HhHHHHHHhH', 'BhHhhhhHhB'],
+  vest: ['..HWWWWH..', '.WHHWWHHW.', 'WWHHhHHHWW', 'WUHHhHLHUW', 'WUHHhHHHUW', 'BUHhhhhHUB'], belly: ['..HHHHHH..', '.BHHHHHHB.', 'BBHLHHLHBB', 'BHHHHHHHHB', 'BHHHHHHHHB', 'B.BBBBBB.B'],
+  robe: ['..HHWWHH..', '.HHLHHLHH.', 'HLHHHHHHLH', 'HhHLHHLHhH', 'BhHHHHHHhB', '.HLHHHHLH.']
+};
+const LEG = [['..TTTTTT..', '..TT..TT..', '..TT..TT..', '..SS..SS..'], ['..TTTTTT..', '..TTT.TTt.', '.TT....tt.', 'SS.....ss.'], ['..TTTTTT..', '...TTtt...', '...TTt....', '...SSS....'], ['..TTTTTT..', '.tTT.TTT..', '.tt....TT.', '.ss.....SS'], ['..TTTTTT..', '...ttTT...', '....tTT...', '....SSS...']];
+const HOLD = {
+  can: [['.WW', 'DDD', 'DLD', 'DDD', '.WW'], { D: '#2f7de1', W: '#c8d0da', L: '#ffd23f' }], phone: [['KKKK', 'KwwK', 'KwRK', 'KwwK', 'KKKK'], { K: '#1c1118', w: '#7fd0ff', R: '#ff5a7a' }],
+  pizza: [['KKKKKKKKKKKK', 'WWWWRRRRWWWW', 'WWWWWWWWWWWW'], { K: '#c98a4b', W: '#e0ab6a', R: '#e5262d' }], laptop: [['.SSSSSS.', '.SKKKKS.', '.SKGKKS.', 'SSSSSSSS'], { S: '#c8d0da', K: '#1c2a3a', G: '#5fe08a' }],
+  mug: [['WWW.', 'WWWW', 'WWWW', 'WWW.'], { W: '#fff6e6' }], money: [['GGGGG', 'GgLgG', 'GGGGG'], { G: '#3f9a4f', g: '#8fd89a', L: '#e8ffd8' }], paper: [['WWWW', 'WKKW', 'WWWW', 'WKWW'], { W: '#fffaf0', K: '#8a7a6a' }]
+};
+const SK = ['#ffd9b0', '#f4c08e', '#ffe4c8', '#d99a68'];
+const PB = { E: '#1c1118', W: '#ffffff', M: '#a8504a', P: '#ff9f94', S: '#f4f0ea', T: '#2f3a5c', L: '#fff0d8', K: '#1c1118', w: '#cfeaff', D: '#ffd23f', U: '#c8d0dc' };
+const CH = {
+  hero: { n: 'Ты', hair: 'messy', A: '#5a3420', C: '#3f2214', body: 'hoodie', H: '#e5262d', x: ['phones'], D: '#ffd23f' },
+  vibe: { hair: 'broccoli', A: '#b8763a', C: '#8a5224', D: '#dba05a', body: 'hoodie', H: '#2aa198', L: '#d8fff4', x: ['airpods'] },
+  olymp: { hair: 'bowl', A: '#2b2030', D: '#4a3a54', body: 'tee', H: '#fff0d8', L: '#2f7de1', x: ['specs'], T: '#5a6a80' },
+  gym: { hair: 'buzz', C: '#4a3020', skin: 1, body: 'tank', H: '#1c1c28', L: '#e5262d', T: '#4a5268' },
+  crypto: { hair: 'cap', A: '#ff8a1f', C: '#c9620c', D: '#fff6e6', body: 'hoodie', H: '#33284a', L: '#ff8a1f', x: ['shades'] },
+  dota: { hair: 'greasy', A: '#3a2a22', C: '#241812', skin: 2, body: 'tee', H: '#4a2a68', L: '#e5262d', x: ['phones'], D: '#e5262d', T: '#1c1c28' },
+  sigma: { hair: 'slick', A: '#e0c070', D: '#fff0b0', body: 'suit', H: '#23283a', L: '#e5262d', x: ['shades'], T: '#23283a', S: '#1c1118' },
+  alt: { hair: 'split', A: '#1c1420', D: '#ff4a8a', skin: 2, body: 'hoodie', H: '#1f1b2b', L: '#ff4a8a', x: ['lashes'], T: '#59506b', S: '#1c1118' },
+  skuf: { hair: 'bald', C: '#7a6a5a', skin: 1, body: 'belly', H: '#e8edf4', L: '#c9b8a0', x: ['stache'], T: '#3a4a78', S: '#7a5030' },
+  smoke: { hair: 'bun', A: '#2b1a16', D: '#5a3a2a', C: '#2b1a16', skin: 1, body: 'tee', H: '#c8a040', L: '#1c1118', x: ['beard'], T: '#3f5a3a' },
+  norm: { hair: 'neat', A: '#8a6038', D: '#b88a58', body: 'vest', H: '#3f5a8a', W: '#e8edf4', L: '#ffd23f', T: '#b8a080' },
+  drill: { hair: 'beanie', A: '#1c1c28', D: '#3a3a4c', C: '#2f2f40', skin: 3, body: 'hoodie', H: '#5a6274', L: '#e8edf4', T: '#1c1c28' },
+  gryaz: { hair: 'wild', A: '#e84a9a', D: '#ffa0cc', skin: 2, body: 'tee', H: '#1c1118', L: '#ff4a8a', x: ['lashes'], T: '#59203f', S: '#ff4a8a' },
+  prof: { hair: 'curls', A: '#d8d4cc', D: '#fffaf0', skin: 0, body: 'suit', H: '#6a5238', L: '#2f7a4a', x: ['specs'], T: '#4a3a28', S: '#2b1a16' },
+  warden: { hair: 'bun', A: '#8a4a2a', D: '#c07848', body: 'robe', H: '#3a5078', L: '#ffd23f', T: '#25344f', S: '#7a5030' },
+  lady: { hair: 'curls', A: '#9a5ac2', D: '#c890e0', skin: 2, body: 'robe', H: '#d8324a', L: '#ffb0b8', x: ['specs'], T: '#523a70', S: '#ff9db0' },
+  vc: { hair: 'slick', A: '#4a4a54', D: '#8a8a98', body: 'vest', H: '#4a5a4a', W: '#dfe8f4', L: '#ff7a1f', T: '#8a7a5a', S: '#c8d0da' },
+  vc2: { hair: 'neat', A: '#1c1420', D: '#3a3040', skin: 3, body: 'vest', H: '#23283a', W: '#fff0d8', L: '#ff7a1f', x: ['specs'], T: '#3a4a78' },
+  vc3: { hair: 'split', A: '#e8c070', D: '#e8c070', body: 'suit', H: '#ff7a1f', L: '#fff6e6', T: '#5a3a28' },
+  cop: { hair: 'cap', A: '#25344f', C: '#151f33', D: '#ffd23f', body: 'suit', H: '#3a5078', L: '#25344f', T: '#25344f', S: '#1c1118' },
+  courier: { hair: 'cap', A: '#ffd23f', C: '#c98a00', D: '#1c1118', skin: 3, body: 'hoodie', H: '#ffd23f', L: '#1c1118', T: '#1c1c28' }
+};
+// Клодовский крабик
+const CRAB = {
+  a: ['..AAAAAAAAAAAA..', '..AAAAAAAAAAAA..', '..AAEAAAAAAEAA..', '..AAEAAAAAAEAA..', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', '..AAAAAAAAAAAA..', '..aaaaaaaaaaaa..'],
+  up: ['AA............AA', 'AAAAAAAAAAAAAAAA', '..AAEAAAAAAEAA..', '..AAEAAAAAAEAA..', '..AAAAAAAAAAAA..', '..AAAAAAAAAAAA..', '..AAAAAAAAAAAA..', '..aaaaaaaaaaaa..'],
+  legs: [['...A.A....A.A...', '...A.A....A.A...'], ['...A.A....A.A...', '..A...A..A...A..'], ['....AA....AA....', '....A.A..A.A....']],
+  P: { A: '#d97757', a: '#b85a3c', E: '#1c1118', W: '#fff6e6' }
+};
+function buildCrab(f = 0, o = {}) {
+  const B = new Buf(o.cage ? 26 : 22, 20, 3, 7), P = o.off ? { A: '#a89a94', a: '#8a7c76', E: '#1c1118' } : o.back ? { ...CRAB.P, E: CRAB.P.A } : CRAB.P; let m = o.up ? CRAB.up : CRAB.a;
+  if (o.blink || o.off) m = m.map((r, i) => i === (2) ? r.replace(/E/g, 'A') : r); const y = o.bob ? 1 : 0; B.map(m, P, 0, y); B.map(CRAB.legs[f % 3], P, 0, 8); if (y) B.rect(2, 0, 12, 1, null);
+  if (o.hat) B.map(['...RR....', '..RRRR...', '.RRRRRRW.'], { R: '#e5262d', W: '#ffffff' }, 4, -3);
+  if (o.hold) { const h = HOLD[o.hold]; B.map(h[0], h[1], 4, 4); }
+  B.outline(); if (o.cage) { for (let x = -2; x <= 18; x += 4) B.rect(x, -5, 1, 16, '#5a6678'); B.rect(-2, -6, 21, 2, '#3a4152'); B.rect(-2, 10, 21, 2, '#3a4152'); }
+  const s = B.sprite(); s.ax = s.ox + 8; s.ay = s.oy + 10; return s;
+}
+// pose: 0 стоит, 1..4 шаги, 5 сидит; o: back, blink, hold, up (рука вверх)
+function buildChar(id, pose = 0, o = {}) {
+  if (id === 'claude') return buildCrab(pose, o);
+  const C = CH[id], sk = SK[C.skin || 0], P = { ...PB, ...C, B: sk, b: dark(sk, .18), h: dark(C.H, .32), t: dark(C.T || PB.T, .35), s: dark(C.S || PB.S, .3) }, B = new Buf(28, 38, 7, 9); P.C = C.C || dark(C.A || '#3a2a22', .3); P.A = C.A || P.C;
+  if (pose < 5) B.map(LEG[pose], P, 2, 17); const bd = BODY[C.body]; B.map(o.back ? bd.map(r => r.replace(/[LWU]/g, 'H').replace(/(..)BB(..)/, '$1HH$2')) : bd, P, 2, 11);
+  if (pose === 1 || pose === 3) { const r = pose === 1; B.set(r ? 2 : 11, 16, P.h); B.set(r ? 1 : 12, 15, P.B); B.set(r ? 12 : 1, 14, P.H); }
+  const hr = HAIR[C.hair];
+  if (o.back) { const hc = C.hair === 'bald' ? P.B : C.hair === 'buzz' ? P.C : P.A; B.map(FACE.map(r => r.replace(/[EWPM]/g, 'B')), { B: P.B }, 0, 0); for (let y = 1; y < 9; y++) for (let x = 1; x < 13; x++) if (FACE[y][x] !== '.') B.set(x, y, y > 7 && C.hair !== 'split' ? P.C : hc); B.map(hr[0].map(r => r.replace(/[BW]/g, 'C')), P, hr[1], hr[2]); if (C.x && C.x.includes('phones')) B.map(EXTRA.phones[0], P, 0, -1); }
+  else {
+    B.map(FACE, P, 0, 0); if (o.blink) for (const x of [3, 4, 9, 10]) { B.set(x, 6, P.B); B.set(x, 7, x === 3 || x === 9 ? P.E : P.E); }
+    if (o.talk) { B.set(6, 9, '#7a2a2a'); B.set(7, 9, '#7a2a2a'); B.set(6, 10, '#7a2a2a'); B.set(7, 10, '#7a2a2a'); }
+    B.map(hr[0], P, hr[1], hr[2]); for (const e of C.x || []) B.map(EXTRA[e][0], P, EXTRA[e][1], EXTRA[e][2]);
+  }
+  if (o.hold && !o.back) { const h = HOLD[o.hold], w = h[0][0].length, top = o.hold === 'pizza'; B.map(h[0], h[1], top ? 1 : 7 - Math.floor(w / 2), top ? -4 : 13); if (!top) { B.set(6 - Math.floor(w / 2), 15, P.B); B.set(7 - Math.floor(w / 2) + w, 15, P.B); } }
+  if (o.up) { B.rect(12, 6, 2, 6, P.H); B.rect(12, 4, 2, 2, P.B); }
+  B.outline(); const s = B.sprite(); s.ax = s.ox + 7; s.ay = s.oy + (pose === 5 ? 17 : 21); return s;
+}
+const _ch = new Map();
+function charSprite(id, pose, o = {}) {
+  const k = id + pose + (o.back ? 'b' : '') + (o.blink ? 'k' : '') + (o.flip ? 'm' : '') + (o.hold || '') + (o.up ? 'u' : '') + (o.talk ? 't' : '') + (o.cage ? 'c' : '') + (o.off ? 'o' : '') + (o.bob ? 'y' : '') + (o.hat ? 'h' : ''); let s = _ch.get(k); if (s) return s; s = buildChar(id, pose, o);
+  if (o.flip) { const c = document.createElement('canvas'); c.width = s.w; c.height = s.h; const x = c.getContext('2d'); x.translate(s.w, 0); x.scale(-1, 1); x.drawImage(s.c, 0, 0); s = { ...s, c, ax: s.w - s.ax }; } _ch.set(k, s); return s;
+}
+function portrait(id, o = {}) { const s = buildChar(id, o.pose || 0, o), c = document.createElement('canvas'), h = o.bust ? Math.min(s.h, 21) : s.h; c.width = s.w; c.height = h; c.getContext('2d').drawImage(s.c, 0, 0); c.className = 'px'; return c; }
