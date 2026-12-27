@@ -6,7 +6,7 @@ const Mini = {
   shell(title, html, onX) { const el = $('#mini'); el.innerHTML = `<div class="game" role="dialog" aria-modal="true" aria-label="${title}"><header><span>${title}</span><b id="mT"></b><button aria-label="Выйти">✕</button></header>${html}</div>`; el.hidden = false; Mini.on = 1; $('header button', el).onclick = onX; return el; },
   close() { Mini.on = 0; cancelAnimationFrame(Mini.raf); Mini.iv.forEach(clearInterval); Mini.iv = []; removeEventListener('keydown', Mini.key); Mini.key = null; $('#mini').hidden = true; $('#mini').innerHTML = ''; },
   keys(f) { Mini.key = f; addEventListener('keydown', f); },
-  loop(f) { let l = performance.now(); const g = t => { const dt = Math.min(.05, (t - l) / 1000); l = t; if (f(dt) !== false && Mini.on) Mini.raf = requestAnimationFrame(g); }; Mini.raf = requestAnimationFrame(g); },
+  loop(f) { let l = performance.now(); const g = t => { const dt = Math.max(0, Math.min(.05, (t - l) / 1000)); l = t; if (f(dt) !== false && Mini.on) Mini.raf = requestAnimationFrame(g); }; Mini.raf = requestAnimationFrame(g); },
   play(id, cb) { Mini.cb = cb; ({ run: Mini.run, club: Mini.club })[id](); },
   end(sc, txt) { const f = Mini.cb; Mini.close(); Mini.cb = null; sc = clamp(sc, 0, 1); sc > .5 ? sfx.win() : sfx.pop(); f && f(sc, txt); },
 

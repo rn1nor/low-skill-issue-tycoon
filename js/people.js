@@ -18,10 +18,13 @@ const HAIR = {
   beanie: [['...AAAAAAAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.', '.AADAAAADAAAA.', 'CCCCCCCCCCCCCC', 'CCCCCCCCCCCCCC', 'H............H'], 0, -2],
   neat: [['....AAAAAAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.', 'AAADAAAAAAAAAA', 'AAAA..AAAAAAAA', 'AA........AAAA', 'A............A'], 0, -1]
 };
-HAIR.clown = [['..AAA....AAA..', '.AADAA..AADAA.', 'AAAAAADDAAAAAA', 'ADAAAAAAAAAADA', 'AAAAA....AAAAA', 'AAA........AAA', 'ADA........ADA', 'AAA........AAA', '.AA........AA.'], 0, -3];
+// Каре с густой чёлкой до глаз и маленький клоунский колпак набок
+HAIR.clown = [['.........q....', '........qqq...', '........LLH...', '.......LLHHH..', '...AAAAWWWWWW.', '..AAADAAAAAAA.', '.AAADDAAAADAAA', 'AAAADAAAAAAAAA', 'AAAAAAAAAAAAAA', 'AAAAAAAAAAAAAA', 'AAAAAAAAAAAAAA', 'AA..........AA', 'AA..........AA', 'AA..........AA', 'AA..........AA', 'AAC........CAA', 'ACA........ACA', '.AA........AA.'], 0, -5];
 HAIR.ears = [['..AAA....AAA..', '..APA....APA..', '..APA....APA..', '..APA....APA..', '..APA....APA..', '...AAA..AAA...', '..AAAAAAAAAA..', '.AAAAAAAAAAAA.'], 0, -7];
 const EXTRA = {
   nose: [['...qq....qq...', '..............', '......rr......', '...q..rr..q...'], 0, 5],
+  // сонные глаза: голубые веки до половины, румянец и красный нос
+  sleepy: [['..uuu....uuu..', '...EE.rr.EE...', '...WE.rr.WE...', '..PPB....BPP..'], 0, 6],
   phones: [['..DDDDDDDDDD..', '.D..........D.', 'D............D', '..............', '..............', '..............', 'DD..........DD', 'DD..........DD', 'DD..........DD'], 0, -1],
   specs: [['.KKKKKKKKKKKK.', '.KwwKK..KKwwK.', '.KwwKK..KKwwK.'], 0, 5], shades: [['KKKKKKKKKKKKKK', '.KKwKKKKKKwKK.', '..KKKK..KKKK..'], 0, 5],
   beard: [['.C..........C.', '.CCCCCCCCCCCC.', '..CCCCMMCCCC..', '...CCCCCCCC...', '....CCCCCC....'], 0, 8], stache: [['..............', '...CCCCCCCC...', '...CC.MM.CC...'], 0, 8],
@@ -31,6 +34,7 @@ const BODY = {
   hoodie: ['..HHHHHH..', '.HHHLLHHH.', 'HHHLHHLHHH', 'HhHHHHHHhH', 'HhHHHHHHhH', 'BhHhhhhHhB'], tee: ['..HHBBHH..', '.HHHHHHHH.', 'HHHHLLHHHH', 'BHHLLLLHHB', 'BHHHLLHHHB', 'B.HhhhhH.B'],
   tank: ['.BBHBBHBB.', 'BBBHHHHBBB', 'BBHHLLHHBB', 'BbHHHHHHbB', 'Bb.HHHH.bB', 'B..hhhh..B'], suit: ['..HHWWHH..', '.HHHLLHHH.', 'HHHWLLWHHH', 'HhHHLLHHhH', 'HhHHHHHHhH', 'BhHhhhhHhB'],
   vest: ['..HWWWWH..', '.WHHWWHHW.', 'WWHHhHHHWW', 'WUHHhHLHUW', 'WUHHhHHHUW', 'BUHhhhhHUB'], belly: ['..HHHHHH..', '.BHHHHHHB.', 'BBHLHHLHBB', 'BHHHHHHHHB', 'BHHHHHHHHB', 'B.BBBBBB.B'],
+  ruff: ['.UUUUUUUU.', 'WWUWWWWUWW', 'HUHUHHUHUH', 'HhLHHHHLhH', 'HhHHLLHHhH', 'BLHHHHHHLB'],
   robe: ['..HHWWHH..', '.HHLHHLHH.', 'HLHHHHHHLH', 'HhHLHHLHhH', 'BhHHHHHHhB', '.HLHHHHLH.']
 };
 const LEG = [['..TTTTTT..', '..TT..TT..', '..TT..TT..', '..SS..SS..'], ['..TTTTTT..', '..TTT.TTt.', '.TT....tt.', 'SS.....ss.'], ['..TTTTTT..', '...TTtt...', '...TTt....', '...SSS....'], ['..TTTTTT..', '.tTT.TTT..', '.tt....TT.', '.ss.....SS'], ['..TTTTTT..', '...ttTT...', '....tTT...', '....SSS...']];
@@ -40,7 +44,7 @@ const HOLD = {
   mug: [['WWW.', 'WWWW', 'WWWW', 'WWW.'], { W: '#fff6e6' }], money: [['GGGGG', 'GgLgG', 'GGGGG'], { G: '#3f9a4f', g: '#8fd89a', L: '#e8ffd8' }], paper: [['WWWW', 'WKKW', 'WWWW', 'WKWW'], { W: '#fffaf0', K: '#8a7a6a' }]
 };
 const SK = ['#ffd9b0', '#f4c08e', '#ffe4c8', '#d99a68', '#fff6f2'];
-const PB = { E: '#1c1118', W: '#ffffff', M: '#a8504a', P: '#ff9f94', S: '#f4f0ea', T: '#2f3a5c', L: '#fff0d8', K: '#1c1118', w: '#cfeaff', D: '#ffd23f', U: '#c8d0dc', q: '#3f8cff', r: '#ff2f45' };
+const PB = { E: '#1c1118', W: '#ffffff', M: '#a8504a', P: '#ff9f94', S: '#f4f0ea', T: '#2f3a5c', L: '#fff0d8', K: '#1c1118', w: '#cfeaff', D: '#ffd23f', U: '#c8d0dc', q: '#3f8cff', r: '#ff2f45', u: '#8ab8ff' };
 const CH = {
   hero: { n: 'Ты', hair: 'messy', A: '#5a3420', C: '#3f2214', body: 'hoodie', H: '#e5262d', x: ['phones'], D: '#ffd23f' },
   vibe: { hair: 'broccoli', A: '#b8763a', C: '#8a5224', D: '#dba05a', body: 'hoodie', H: '#2aa198', L: '#d8fff4', x: ['airpods'] },
@@ -63,7 +67,7 @@ const CH = {
   vc3: { hair: 'split', A: '#e8c070', D: '#e8c070', body: 'suit', H: '#ff7a1f', L: '#fff6e6', T: '#5a3a28' },
   cop: { hair: 'cap', A: '#25344f', C: '#151f33', D: '#ffd23f', body: 'suit', H: '#3a5078', L: '#25344f', T: '#25344f', S: '#1c1118' },
   // соседи из 671-й и соперники на чемпионате
-  clown: { hair: 'clown', A: '#3fbf5a', C: '#1f7a3a', D: '#8ff09a', skin: 4, body: 'vest', H: '#7a3ac2', W: '#ffd23f', L: '#ff2f45', x: ['nose'], T: '#ff8a1f', S: '#e5262d' },
+  clown: { hair: 'clown', A: '#4a2a22', C: '#331a16', D: '#74463a', skin: 4, body: 'ruff', H: '#7a3ac2', W: '#ffffff', L: '#ffd23f', x: ['sleepy'], T: '#ff8a1f', S: '#e5262d' },
   bunny: { hair: 'ears', A: '#f4f0ea', D: '#ffffff', C: '#c8c0b8', skin: 4, body: 'hoodie', H: '#ff5a8a', L: '#ffd23f', x: ['nose'], T: '#3a4a78' },
   bari: { hair: 'beanie', A: '#2f7a5a', D: '#5aa884', C: '#1f5a40', body: 'vest', H: '#5a3a22', W: '#fff6e6', L: '#8fd89a', x: ['stache'], T: '#23283a' },
   toastm: { hair: 'wild', A: '#e07a2a', D: '#ffb05a', skin: 2, body: 'tee', H: '#ffd23f', L: '#8a4a20', x: ['specs'], T: '#5a3a28' },
@@ -100,9 +104,28 @@ function buildCrab(f = 0, o = {}) {
   B.outline(); if (o.cage) { for (let x = -2; x <= 18; x += 4) B.rect(x, -5, 1, 16, '#5a6678'); B.rect(-2, -6, 21, 2, '#3a4152'); B.rect(-2, 10, 21, 2, '#3a4152'); }
   const s = B.sprite(); s.ax = s.ox + 8; s.ay = s.oy + 10; return s;
 }
+// Винчи: белый фокстерьер, морда пополам. f: 0 стоит, 1 и 2 шаги, 3 сидит, 4 спит. o: blink, talk (гавкает), up (хвост в другую сторону)
+const DOG = {
+  P: { W: '#fdf6ea', w: '#d8cab8', R: '#a4501f', r: '#6b2f17', K: '#2f1d1a', E: '#1c1118', P: '#ff7f86' },
+  head: ['KK......KK', 'KKRRRWWKKK', '.KRRRWWRRK', '.RRRRWWWR.', '.RERRWWEW.', '.rRRRWWWW.', '..rRRWWW..', '..wrEEWW..', '...WEEW...', '...wWWw...'],
+  body: ['WWWWWWWWWW.', 'WWWWWWWWWWW', 'WWWWWWWWRRW', 'WWWWWWWWWRW', 'wWWWWWWWWWw', '.wwwwwwwww.'],
+  legs: [['.WW.....WW.', '.WW.....WW.', '.ww.....ww.'], ['WW.....WW..', 'WW......WW.', '.ww......ww'], ['..WW...WW..', '..WW..WW...', '.ww...ww...']],
+  sit: ['..WWWWWW..', '.WWWWWWRR.', '.WWWWWWRW.', 'WWWWWWWWWW', 'WWwWWWWwWW', 'WWwWwwWwWW', 'wwWWwwWWww'],
+  zz: ['....WWWWWWW...', '..WWWWWWWWWWW.', '.WWWWWWWWWWWWW', '.WWWWWWWWWWWWW', '.wWWWWWWWWWWWw', '..wwwwwwwwwww.']
+};
+function buildDog(f = 0, o = {}) {
+  const B = new Buf(26, 26, 5, 7), P = DOG.P; let hx = 7, hy = 0; const h = DOG.head.map((r, i) => i === 4 && (o.blink || f === 4) ? '.RrRRWWwW.' : r);
+  if (f < 3) { B.map(DOG.body, P, 1, 6); B.map(DOG.legs[f], P, 1, 12); const t = o.up ? 0 : -1; B.rect(1 + t, 4, 2, 3, P.W); B.rect(1 + t * 2, 2, 2, 2, P.W); if (f === 2) hy = 1; }
+  else if (f === 3) { hx = 2; B.rect(o.up ? 12 : 13, 9, 2, 3, P.W); B.rect(10, 12, 3, 2, P.W); B.map(DOG.sit, P, 2, 8); }
+  else { hx = 0; hy = 5; B.map(DOG.zz, P, 1, 9); B.rect(13, 8, 2, 3, P.W); }
+  B.map(h, P, hx, hy); if (o.talk && f < 4) { B.rect(hx + 4, hy + 9, 2, 2, P.P); }
+  B.outline(); const s = B.sprite(); s.ax = s.ox + (f < 3 ? 8 : 7); s.ay = s.oy + 15; return s;
+}
+// Золотая плашка MVP: висит над Клодом в комнате и на картинке для чата
+let _mvp; const mvpTag = () => { if (_mvp) return _mvp; const w = textW('MVP') + 6, B = new Buf(w + 2, 14, 1, 1); B.rect(0, 0, w, 9, '#ffd23f'); B.rect(0, 0, w, 1, '#fff6c8'); B.rect(0, 8, w, 1, '#e59a1a'); B.rect(Math.floor(w / 2) - 1, 9, 3, 1, '#e59a1a'); B.set(Math.floor(w / 2), 10, '#e59a1a'); drawText(B, 'MVP', 3, 2, '#1c1118'); B.outline(); return _mvp = B.canvas(); };
 // pose: 0 стоит, 1..4 шаги, 5 сидит; o: back, blink, hold, up (рука вверх)
 function buildChar(id, pose = 0, o = {}) {
-  if (id === 'claude') return buildCrab(pose, o);
+  if (id === 'claude') return buildCrab(pose, o); if (id === 'vinci') return buildDog(pose, o);
   const C = CH[id], sk = SK[C.skin || 0], P = { ...PB, ...C, B: sk, b: dark(sk, .18), h: dark(C.H, .32), t: dark(C.T || PB.T, .35), s: dark(C.S || PB.S, .3) }, B = new Buf(28, 38, 7, 9); P.C = C.C || dark(C.A || '#3a2a22', .3); P.A = C.A || P.C;
   if (pose < 5) B.map(LEG[pose], P, 2, 17); const bd = BODY[C.body]; B.map(o.back ? bd.map(r => r.replace(/[LWU]/g, 'H').replace(/(..)BB(..)/, '$1HH$2')) : bd, P, 2, 11);
   if (pose === 1 || pose === 3) { const r = pose === 1; B.set(r ? 2 : 11, 16, P.h); B.set(r ? 1 : 12, 15, P.B); B.set(r ? 12 : 1, 14, P.H); }

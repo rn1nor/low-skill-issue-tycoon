@@ -1,6 +1,5 @@
 // Telegram Mini App: цвета шапки, вибро, кнопка «Назад», сейв в облаке Телеграма. Вне Телеграма не делает ничего.
 'use strict';
-const TG_LINK = 'https://t.me/lowskillissue_bot?startapp';   // ссылка на игру в боте. Если пусто, кнопки «Позвать кентов» нет
 const Tg = { w: null, on: 0, pull: 0, busy: 0, at: 0, hap: 0, r: '', k: '', tap: 0, alien: 0 };
 const tgLs = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; };
 const tgRev = r => { Tg.r = r; tgLs('lsi_r', r); };
@@ -42,7 +41,8 @@ function tgStart() {
     const back = () => { if (Tg.on) { Tg.on = 0; tgPull(0); } }; tgPull(0); setInterval(tgPush, 3000);
     document.addEventListener('visibilitychange', () => document.hidden ? tgPush(1) : back()); if (ok('8.0')) safe(() => { w.onEvent('deactivated', () => tgPush(1)); w.onEvent('activated', back); });
   }
-  if (TG_LINK) { const add = f => (...a) => { f(...a); const b = $('#modal .box'); if (b) b.insertAdjacentHTML('beforeend', '<button class="btn" data-a="tgsh">Позвать кентов</button>'); }; A.share = add(A.share); A.help = add(A.help); A.tgsh = () => safe(() => w.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(TG_LINK) + '&text=' + encodeURIComponent('Построй контору из общаги. Low Skill Issue Tycoon'))); }
+  // Выбор чата. u: страница с картинкой, Телеграм берёт превью с первой ссылки. Вторая ведёт сразу в игру
+  Tg.toss = (u, t) => safe(() => w.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(u || BOT) + '&text=' + encodeURIComponent(u ? t + '\nИграть: ' + BOT : t)));
 }
 
 // ---------- облачный сейв ----------

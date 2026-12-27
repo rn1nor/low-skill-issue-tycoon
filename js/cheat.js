@@ -8,7 +8,7 @@ function cheatOn() {
 }
 A.cheat = () => {
   if (!S.cheat) return; const c = S.ch, b = (a, t, y) => `<button class="btn${y ? ' y' : ''}" data-a="${a}">${t}</button>`;
-  modal(`<h2>Читы</h2><div class="cht">${b('chm:1e9', '+1 млрд ₽', 1)}${b('chm:1e11', '+100 млрд ₽', 1)}${b('challin', 'Скупить всё')}${b('chfast', GM.speed > 1 ? 'Скорость ×5: вкл' : 'Скорость ×5')}${S.stage < 4 ? b('chmove', 'Следующая хата') : S.stage === 4 ? b('chyc', 'Взяли в YC') : ''}${S.hack ? b('chhack', 'Сдать хакатон') : ''}${cupOn() ? b('chcup:1', 'Выиграть тур') + b('chcup:0', 'Слить тур') : ''}</div><p>Честный сейв лежит отдельно. В таблицу лидеров читы не идут.</p>${b('close', 'Играть')}${b('choff', 'Вернуть честный сейв')}`);
+  modal(`<h2>Читы</h2><div class="cht">${b('chm:1e9', '+1 млрд ₽', 1)}${b('chm:1e11', '+100 млрд ₽', 1)}${b('challin', 'Скупить всё')}${b('chfast', GM.speed > 1 ? 'Скорость ×5: вкл' : 'Скорость ×5')}${S.stage < 4 ? b('chmove', 'Следующая хата') : S.stage === 4 ? b('chyc', 'Взяли в YC') : ''}${S.hack ? b('chhack', hk('Сдать хакатон', 'Сдать тендер')) : ''}${cupOn() ? b('chcup:1', 'Выиграть тур') + b('chcup:0', 'Слить тур') : ''}</div><p>Честный сейв лежит отдельно. В таблицу лидеров читы не идут.</p>${b('close', 'Играть')}${b('choff', 'Вернуть честный сейв')}`);
 };
 A.chm = n => { gain(+n); sfx.coin(); after(); A.cheat(); };
 A.chfast = () => { GM.speed = GM.speed > 1 ? 1 : 5; sfx.tap(); A.cheat(); };

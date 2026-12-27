@@ -2,6 +2,8 @@
 'use strict';
 const IP = { K: '#1c1118', W: '#fff6e6', w: '#d8d0c4', R: '#e5262d', r: '#a01019', B: '#2f7de1', b: '#7fd0ff', Y: '#ffd23f', y: '#c98a00', G: '#2f9a4a', g: '#8fd89a', O: '#ff8a1f', C: '#d97757', S: '#8a94a4', s: '#c8d0da', N: '#7a4a2a', n: '#c98a4b', P: '#ff9db0', V: '#8a5cc2', F: '#ffd9b0' };
 const FIG = {
+  serv: ['.KKKKKKKKKK.', '.KGKSSSSKRK.', '.KKKKKKKKKK.', '............', '.KKKKKKKKKK.', '.KGKSSSSKGK.', '.KKKKKKKKKK.', '............', '.KKKKKKKKKK.', '.KYKSSSSKGK.', '.KKKKKKKKKK.'],
+  stamp: ['....OOOO....', '...OOOOOO...', '...OOOOOO...', '....OOOO....', '.....OO.....', '.....OO.....', '..OOOOOOOO..', '..OOOOOOOO..', '............', '.BBBBBBBBBB.', '.BWBWBWBWBB.'],
   plane: ['............', '.....WW.....', '.....WW.....', '.....WW.....', '.WWWWWWWWWW.', 'WWWWWWWWWWWW', '.....BB.....', '.....WW.....', '...WWWWWW...', '............'],
   trash: ['....SSSS....', '.SSSSSSSSSS.', '............', '.GGGGGGGGGG.', '.GWGGWGGWGG.', '.GWGGWGGWGG.', '.GWGGWGGWGG.', '.GWGGWGGWGG.', '.GGGGGGGGGG.', '..GGGGGGGG..'],
   hotdog: ['............', '..OOOOOOOO..', '.OOOOOOOOOO.', 'RRYRRYRRYRRR', 'RRRYRRYRRYRR', '.OOOOOOOOOO.', '.OOOOOOOOOO.', '..OOOOOOOO..', '............'],
@@ -47,7 +49,7 @@ const FIG = {
   tie: ['....KKKK....', '...FFFFFF...', '...FKFFKF...', '...FFFFFF...', '....FFFF....', '.KKKWRRWKKK.', 'KKKKWRRWKKKK', 'KKKKKRRKKKYK', 'KKKKKRRKKKKK', 'KKKKKKRKKKKK'],
   heart: ['..RR....RR..', '.RRRR..RRRR.', 'RRWRRRRRRRRR', 'RWRRRRKRRRRR', 'RRRRRK.KRRRR', '.RRRK..RRRR.', '..RRRK.RRR..', '...RR.KRR...', '....R..R....', '............'],
   tom: ['.....GG.....', '...GGGGG....', '..RRGRGRRR..', '.RWRRRRRRRR.', '.RWRRRRRRRR.', '.RRRRRRRRRR.', '.RRRRRRRRrR.', '..RRRRRRrR..', '...RRRRRR...', '............'],
-  clown: ['.GG......GG.', 'GGGG.gg.GGGG', 'GGGWWWWWWGGG', 'GGWWWWWWWWGG', '.GWKWWWWKWG.', '..WbWRRWbW..', '..WWWRRWWW..', '..WRWWWWRW..', '..WWRRRRWW..', '...WWWWWW...'],
+  clown: ['.......BY...', '..NNNNBBYY..', '.NNNNNNNNNN.', 'NNNNNNNNNNNN', 'NNNNNNNNNNNN', 'NNWbbWWbbWNN', 'NNWKKWWKKWNN', 'NNPWWRRWWPNN', 'NNWWWRRWWWNN', '.N.WWWWWW.N.'],
   bunny: ['..WW....WW..', '..WPW..WPW..', '..WPW..WPW..', '..WWWWWWWW..', '.WWWWWWWWWW.', '.WWKWWWWKWW.', '.WWbWRRWbWW.', '.WWWWRRWWWW.', '..WWKWWKWW..', '...WWWWWW...'],
   beer: ['...ssssss...', '..SSSSSSSS..', '..BYBYBYBB..', '..BBBYYBBB..', '..BBYKKYBB..', '..BYKYYKYB..', '..BYKYYKYB..', '..BBYKKYBB..', '..BYBYBYBB..', '..SSSSSSSS..'],
   toast: ['............', '...nnnnnn...', '..nYYYYYYn..', '..nYnYYnYn..', '.SSSSSSSSSS.', '.SsKssssKsS.', '.SssssssssSR', '.SssKKKKssSR', '.SSSSSSSSSS.', '..KK....KK..'],
