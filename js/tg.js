@@ -1,6 +1,6 @@
 // Telegram Mini App: цвета шапки, вибро, кнопка «Назад», сейв в облаке Телеграма. Вне Телеграма не делает ничего.
 'use strict';
-const TG_LINK = '';   // ссылка на игру в боте, например https://t.me/имя_бота?startapp. Пока пусто, кнопки «Позвать кентов» нет
+const TG_LINK = 'https://t.me/lowskillissue_bot?startapp';   // ссылка на игру в боте. Если пусто, кнопки «Позвать кентов» нет
 const Tg = { w: null, on: 0, pull: 0, busy: 0, at: 0, hap: 0, r: '', k: '', tap: 0, alien: 0 };
 const tgLs = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; };
 const tgRev = r => { Tg.r = r; tgLs('lsi_r', r); };
